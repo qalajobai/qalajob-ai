@@ -1,0 +1,176 @@
+{
+  "navbar": {
+    "home": "Home",
+    "about": "About",
+    "vacancies": "Vacancies",
+    "pricing": "Pricing",
+    "contact": "Contact",
+    "login": "Login",
+    "register": "Register"
+  },
+
+  "hero": {
+    "badge": "🚀 AI Powered Platform",
+    "title1": "Find Your",
+    "title2": "Future Job",
+    "title3": "With AI",
+    "description": "AI platform connecting students and employers.",
+    "start": "Get Started",
+    "explore": "Explore Vacancies"
+  },
+
+  "stats": {
+    "students": "Students",
+    "vacancies": "Vacancies",
+    "companies": "Companies",
+    "ai": "AI Analysis"
+},
+
+"statsSection": {
+  "badge": "📊 Platform Statistics",
+  "title1": "Trusted By",
+  "title2": "Students & Companies",
+  "description": "QalaJob AI is building the future of student employment."
+},
+"statsDescriptions": {
+  "students": "Students using AI-powered job recommendations and career tools.",
+  "vacancies": "Internships, remote jobs, and part-time opportunities available.",
+  "companies": "Employers and startups actively searching for talented students.",
+  "ai": "Advanced recommendation system for intelligent candidate matching."
+},
+"featuresSection": {
+  "badge": "🔥 Core Features",
+  "title1": "Why",
+  "title2": "QalaJob AI?",
+  "description": "Next-generation intelligent career platform.",
+
+  "feature1Title": "AI Matching System",
+  "feature1Desc": "Smart algorithms match your skills with jobs.",
+
+  "feature2Title": "Smart Hiring",
+  "feature2Desc": "Companies find top candidates using AI.",
+
+  "feature3Title": "CV Analyzer",
+  "feature3Desc": "Analyze your resume with AI.",
+
+  "feature4Title": "Internship Matching",
+  "feature4Desc": "Recommendations based on your goals.",
+
+  "feature5Title": "Candidate Ranking",
+  "feature5Desc": "Automated evaluation system.",
+
+  "feature6Title": "Student Ecosystem",
+  "feature6Desc": "Complete career growth platform."
+},
+"howSection": {
+  "badge": "⚡ How It Works",
+  "title": "Find Jobs Using AI",
+  "description": "Get your dream job in a few simple steps.",
+
+  "step1Title": "Register",
+  "step1Desc": "Create your account.",
+
+  "step2Title": "Complete Profile",
+  "step2Desc": "Add your skills and experience.",
+
+  "step3Title": "Upload CV",
+  "step3Desc": "AI analyzes your resume.",
+
+  "step4Title": "AI Analysis",
+  "step4Desc": "System finds matching jobs.",
+
+  "step5Title": "Apply",
+  "step5Desc": "Apply with one click."
+},
+"companiesSection": {
+  "badge": "🏢 Partner Companies",
+  "title1": "Companies",
+  "title2": "That Trust Us",
+  "description": "Leading companies discover talent through QalaJob AI."
+},
+"hiringNow": "Hiring Now",
+
+"vacanciesSection": {
+  "badge": "💼 Latest Vacancies",
+  "title1": "Recommended",
+  "title2": "Vacancies",
+  "description": "AI finds jobs matching your profile.",
+  "viewAll": "View All Vacancies"
+},
+
+"remote": "Remote",
+
+"vacancies": [
+  {
+    "title": "Frontend Developer Intern",
+    "company": "TechCorp Kazakhstan",
+    "salary": "150,000 — 250,000 ₸",
+    "match": "95%"
+  },
+  {
+    "title": "UI/UX Designer",
+    "company": "DesignHub",
+    "salary": "200,000 — 350,000 ₸",
+    "match": "87%"
+  },
+  {
+    "title": "Backend Developer",
+    "company": "DataFlow Systems",
+    "salary": "300,000 — 500,000 ₸",
+    "match": "78%"
+  }
+],
+
+"aiSection": {
+  "badge": "🤖 AI Career Assistant",
+  "title1": "Your Personal",
+  "title2": "AI Assistant",
+  "description": "QalaJob AI helps students discover careers, analyze resumes, improve skills, and find AI-powered job opportunities.",
+
+  "feature1": "AI-powered vacancy recommendations",
+  "feature2": "Smart resume analysis",
+  "feature3": "Career growth suggestions",
+  "feature4": "Candidate ranking system",
+  "feature5": "AI employment assistant",
+
+  "button1": "Try AI Assistant",
+  "button2": "Learn More",
+
+  "chatTitle": "QalaJob AI Assistant",
+
+  "msg1": "Find me a frontend internship in Astana",
+  "msg2": "I found 24 AI-matched frontend internships with 90%+ compatibility.",
+  "msg3": "Analyze my resume and improve my skills",
+  "msg4": "Your strongest skills are React and TypeScript. I recommend improving backend development skills.",
+
+  "placeholder": "Ask AI about jobs, skills, or internships..."
+},
+
+
+"ctaSection": {
+  "badge": "🚀 Start Your Future Today",
+  "title1": "Find Your",
+  "title2": "Dream Job",
+  "description": "Thousands of students are finding jobs through QalaJob AI.",
+  "button1": "Get Started Free",
+  "button2": "Browse Vacancies"
+},
+
+"footer": {
+  "description": "AI platform for students and employers in Kazakhstan.",
+  "product": "Product",
+  "company": "Company",
+  "legal": "Legal",
+
+  "vacancies": "Vacancies",
+  "pricing": "Pricing",
+
+  "about": "About",
+  "contact": "Contact",
+
+  "privacy": "Privacy Policy",
+  "terms": "Terms of Service",
+
+  "copyright": "© 2026 QalaJob AI. All rights reserved."
+}
+}
