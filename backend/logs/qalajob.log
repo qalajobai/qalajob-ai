@@ -3187,3 +3187,394 @@ INFO 2026-07-02 02:27:06,032 basehttp 8744 11768 "POST /api/v1/i18n/set-language
 INFO 2026-07-02 02:27:08,165 basehttp 8744 11768 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
 INFO 2026-07-02 02:27:08,171 basehttp 8744 11768 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
 INFO 2026-07-02 02:27:08,178 basehttp 8744 11768 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:22:26,021 autoreload 17876 3676 Watching for file changes with StatReloader
+WARNING 2026-07-04 01:22:28,840 log 17876 17520 Not Found: /
+WARNING 2026-07-04 01:22:28,840 basehttp 17876 17520 "GET / HTTP/1.1" 404 2822
+INFO 2026-07-04 01:22:37,139 basehttp 17876 17520 "GET /admin HTTP/1.1" 301 0
+INFO 2026-07-04 01:22:37,370 basehttp 17876 8156 "GET /admin/ HTTP/1.1" 200 26139
+INFO 2026-07-04 01:22:37,603 basehttp 17876 4356 "GET /static/admin/css/dark_mode.css HTTP/1.1" 200 2682
+INFO 2026-07-04 01:22:37,603 basehttp 17876 8156 "GET /static/admin/css/base.css HTTP/1.1" 200 21544
+INFO 2026-07-04 01:22:37,603 basehttp 17876 14052 "GET /static/admin/css/dashboard.css HTTP/1.1" 200 441
+INFO 2026-07-04 01:22:37,603 basehttp 17876 15596 "GET /static/admin/css/nav_sidebar.css HTTP/1.1" 200 2810
+INFO 2026-07-04 01:22:37,612 basehttp 17876 9136 "GET /static/admin/css/responsive.css HTTP/1.1" 200 17905
+INFO 2026-07-04 01:22:37,631 basehttp 17876 4356 "GET /static/admin/img/icon-viewlink.svg HTTP/1.1" 200 581
+INFO 2026-07-04 01:22:37,632 basehttp 17876 3668 "GET /static/admin/img/icon-deletelink.svg HTTP/1.1" 200 392
+INFO 2026-07-04 01:22:37,633 basehttp 17876 15596 "GET /static/admin/img/icon-changelink.svg HTTP/1.1" 200 380
+INFO 2026-07-04 01:22:37,635 basehttp 17876 9136 "GET /static/admin/img/icon-addlink.svg HTTP/1.1" 200 331
+INFO 2026-07-04 01:22:37,635 basehttp 17876 14052 "GET /static/admin/js/theme.js HTTP/1.1" 200 1943
+INFO 2026-07-04 01:22:37,638 basehttp 17876 8156 "GET /static/admin/js/nav_sidebar.js HTTP/1.1" 200 3063
+INFO 2026-07-04 01:23:06,675 basehttp 17876 13584 "OPTIONS /api/v1/auth/login/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:07,229 basehttp 17876 13584 "POST /api/v1/auth/login/ HTTP/1.1" 200 808
+INFO 2026-07-04 01:23:09,624 basehttp 17876 18380 "OPTIONS /api/v1/auth/me/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:09,624 basehttp 17876 9316 "OPTIONS /api/v1/auth/me/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:09,628 basehttp 17876 9132 "OPTIONS /api/v1/auth/me/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:09,633 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:09,639 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:09,646 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:09,806 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:09,810 basehttp 17876 9132 "OPTIONS /api/v1/profiles/me/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:09,816 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+ERROR 2026-07-04 01:23:09,821 exceptions 17876 9132 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:09,879 middleware 17876 9132 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 65.85, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:09,879 log 17876 9132 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:09,879 basehttp 17876 9132 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:09,883 basehttp 17876 18380 "OPTIONS /api/v1/applications/student/ HTTP/1.1" 200 0
+ERROR 2026-07-04 01:23:09,887 exceptions 17876 9132 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:09,892 middleware 17876 9132 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 11.0, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:09,892 log 17876 9132 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:09,894 basehttp 17876 9132 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:09,897 basehttp 17876 18380 "GET /api/v1/applications/student/ HTTP/1.1" 200 11
+INFO 2026-07-04 01:23:09,904 basehttp 17876 9132 "OPTIONS /api/v1/saved-jobs/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:09,910 basehttp 17876 9132 "GET /api/v1/saved-jobs/ HTTP/1.1" 200 52
+INFO 2026-07-04 01:23:09,920 basehttp 17876 9132 "OPTIONS /api/v1/vacancies/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:09,926 basehttp 17876 18380 "GET /api/v1/applications/student/ HTTP/1.1" 200 11
+INFO 2026-07-04 01:23:09,926 basehttp 17876 9132 "GET /api/v1/vacancies/ HTTP/1.1" 200 436
+INFO 2026-07-04 01:23:09,926 basehttp 17876 18380 "GET /api/v1/saved-jobs/ HTTP/1.1" 200 52
+INFO 2026-07-04 01:23:09,956 basehttp 17876 18380 "GET /api/v1/vacancies/ HTTP/1.1" 200 436
+ERROR 2026-07-04 01:23:12,249 exceptions 17876 18380 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:12,253 middleware 17876 18380 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 8.0, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:12,254 log 17876 18380 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:12,254 basehttp 17876 18380 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+ERROR 2026-07-04 01:23:12,259 exceptions 17876 18380 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:12,263 middleware 17876 18380 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 7.09, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:12,264 log 17876 18380 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:12,264 basehttp 17876 18380 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:13,565 basehttp 17876 9132 "OPTIONS /api/v1/resumes/me/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:13,565 basehttp 17876 18380 "OPTIONS /api/v1/resumes/me/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:13,572 basehttp 17876 18380 "GET /api/v1/resumes/me/ HTTP/1.1" 200 115
+INFO 2026-07-04 01:23:13,580 basehttp 17876 18380 "GET /api/v1/resumes/me/ HTTP/1.1" 200 115
+INFO 2026-07-04 01:23:16,026 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:16,033 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:17,961 basehttp 17876 18380 "OPTIONS /api/v1/i18n/set-language/ HTTP/1.1" 200 0
+INFO 2026-07-04 01:23:17,977 basehttp 17876 18380 "POST /api/v1/i18n/set-language/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:20,666 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:20,673 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:20,679 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:24,338 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:24,343 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+INFO 2026-07-04 01:23:25,191 basehttp 17876 18380 "GET /api/v1/resumes/me/ HTTP/1.1" 200 115
+INFO 2026-07-04 01:23:25,199 basehttp 17876 18380 "GET /api/v1/resumes/me/ HTTP/1.1" 200 115
+ERROR 2026-07-04 01:23:26,014 exceptions 17876 18380 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:26,019 middleware 17876 18380 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 11.04, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:26,020 log 17876 18380 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:26,021 basehttp 17876 18380 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+ERROR 2026-07-04 01:23:26,029 exceptions 17876 18380 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:26,036 middleware 17876 18380 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 11.99, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:26,036 log 17876 18380 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:26,037 basehttp 17876 18380 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:26,606 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+ERROR 2026-07-04 01:23:26,617 exceptions 17876 9132 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:26,621 middleware 17876 9132 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 11.01, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:26,622 log 17876 9132 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:26,624 basehttp 17876 9132 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:26,624 basehttp 17876 18380 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+ERROR 2026-07-04 01:23:26,634 exceptions 17876 9132 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:26,642 middleware 17876 9132 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 13.04, 'ip': '127.0.0.1'}
+INFO 2026-07-04 01:23:26,642 basehttp 17876 18380 "GET /api/v1/applications/student/ HTTP/1.1" 200 11
+ERROR 2026-07-04 01:23:26,642 log 17876 9132 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:26,643 basehttp 17876 9132 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:26,653 basehttp 17876 9132 "GET /api/v1/saved-jobs/ HTTP/1.1" 200 52
+INFO 2026-07-04 01:23:26,655 basehttp 17876 18380 "GET /api/v1/applications/student/ HTTP/1.1" 200 11
+INFO 2026-07-04 01:23:26,663 basehttp 17876 18380 "GET /api/v1/vacancies/ HTTP/1.1" 200 436
+INFO 2026-07-04 01:23:26,667 basehttp 17876 9132 "GET /api/v1/saved-jobs/ HTTP/1.1" 200 52
+INFO 2026-07-04 01:23:26,682 basehttp 17876 9132 "GET /api/v1/vacancies/ HTTP/1.1" 200 436
+ERROR 2026-07-04 01:23:27,431 exceptions 17876 9132 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:27,437 middleware 17876 9132 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 10.01, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:27,437 log 17876 9132 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:27,438 basehttp 17876 9132 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+ERROR 2026-07-04 01:23:27,444 exceptions 17876 9132 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:27,448 middleware 17876 9132 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 7.0, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:27,448 log 17876 9132 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:27,448 basehttp 17876 9132 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:35,655 basehttp 17876 9132 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+ERROR 2026-07-04 01:23:35,666 exceptions 17876 18380 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+INFO 2026-07-04 01:23:35,667 basehttp 17876 9132 "GET /api/v1/auth/me/ HTTP/1.1" 200 309
+ERROR 2026-07-04 01:23:35,673 middleware 17876 18380 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 15.99, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:35,674 log 17876 18380 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:35,675 basehttp 17876 18380 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+ERROR 2026-07-04 01:23:35,688 exceptions 17876 18380 Unhandled exception: 'StudentProfile' object has no attribute 'completion_percent'
+Traceback (most recent call last):
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\views.py", line 506, in dispatch
+    response = handler(request, *args, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\views.py", line 15, in get
+    return Response({'data': StudentProfileSerializer(profile).data})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 555, in data
+    ret = super().data
+          ^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 253, in data
+    self._data = self.to_representation(self.instance)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\serializers.py", line 522, in to_representation
+    ret[field.field_name] = field.to_representation(attribute)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\.venv\Lib\site-packages\rest_framework\fields.py", line 1838, in to_representation
+    return method(value)
+           ^^^^^^^^^^^^^
+  File "C:\projects\qalajob-ai\backend\apps\profiles\serializers.py", line 17, in get_completion
+    return obj.completion_percent()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'StudentProfile' object has no attribute 'completion_percent'
+ERROR 2026-07-04 01:23:35,696 middleware 17876 18380 SERVER_ERROR {'method': 'GET', 'path': '/api/v1/profiles/me/', 'status': 500, 'user': 14, 'duration_ms': 19.0, 'ip': '127.0.0.1'}
+ERROR 2026-07-04 01:23:35,697 log 17876 18380 Internal Server Error: /api/v1/profiles/me/
+ERROR 2026-07-04 01:23:35,698 basehttp 17876 18380 "GET /api/v1/profiles/me/ HTTP/1.1" 500 63
+INFO 2026-07-04 01:23:35,699 basehttp 17876 9132 "GET /api/v1/applications/student/ HTTP/1.1" 200 11
+INFO 2026-07-04 01:23:35,710 basehttp 17876 18380 "GET /api/v1/saved-jobs/ HTTP/1.1" 200 52
+INFO 2026-07-04 01:23:35,710 basehttp 17876 9132 "GET /api/v1/applications/student/ HTTP/1.1" 200 11
+INFO 2026-07-04 01:23:35,721 basehttp 17876 9132 "GET /api/v1/vacancies/ HTTP/1.1" 200 436
+INFO 2026-07-04 01:23:35,725 basehttp 17876 18380 "GET /api/v1/saved-jobs/ HTTP/1.1" 200 52
+INFO 2026-07-04 01:23:35,735 basehttp 17876 18380 "GET /api/v1/vacancies/ HTTP/1.1" 200 436
