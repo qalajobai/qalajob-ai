@@ -1,33 +1,9 @@
-import {
-  doc,
-  setDoc,
-  getDoc,
-} from "firebase/firestore";
+import { saveCompany, getCompany } from "@/lib/api";
 
-import { db } from "@/firebase/firestore";
+export async function saveCompanyProfile(data: Record<string, unknown>) {
+  return saveCompany(data);
+}
 
-export const saveCompanyProfile =
-  async (
-    userId: string,
-    data: any
-  ) => {
-    await setDoc(
-      doc(db, "companies", userId),
-      data
-    );
-  };
-
-export const getCompanyProfile =
-  async (
-    userId: string
-  ) => {
-    const snap = await getDoc(
-      doc(db, "companies", userId)
-    );
-
-    if (!snap.exists()) {
-      return null;
-    }
-
-    return snap.data();
-  };
+export async function getCompanyProfile() {
+  return getCompany();
+}

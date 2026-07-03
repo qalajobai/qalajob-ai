@@ -1,152 +1,94 @@
 import {
-  collection,
-  addDoc,
-  getDocs,
-  getDoc,
-  deleteDoc,
-  doc,
-  query,
-  where,
-  serverTimestamp,
-  Timestamp,
-  updateDoc,
-} from "firebase/firestore";
+  applyToVacancy as applyApi,
+  createVacancy,
+  deleteVacancy,
+  getEmployerApplicationsApi,
+  getEmployerVacanciesApi,
+  getStudentApplications,
+  getVacancies as getVacanciesApi,
+  getVacancy,
+  pauseVacancy,
+  archiveVacancy,
+  updateApplicationStatus,
+  updateVacancy,
+  unwrapList,
+  
+  type ApiVacancy,
+} from "@/lib/api";
 
-import { db } from "@/firebase/firestore";
+export type Vacancy = ApiVacancy & {
+  id: string | number;
+  employerId?: string | number;
+  company?: string;
+  type?: string;
+  skills?: string[];
+  resume?: string;
+};
 
-export interface Vacancy {
-  id?: string;
-
-  employerId?: string;
-
-  title: string;
-  company: string;
-  salary: number;
-  location: string;
-  phone: string;
-  type: string;
-
-  description?: string;
-  requirements?: string;
-  benefits?: string;
-
-  createdAt?: Timestamp;
-
-  skills?: string;
+function mapVacancy(v: ApiVacancy): Vacancy {
+  return {
+    ...v,
+    id: v.id,
+    employerId: v.employer_id,
+    company: v.company_name,
+    type: v.job_type,
+    skills: [],
+  };
 }
 
-export const createVacancy = async (
-  vacancy: Vacancy
-) => {
-  const docRef = await addDoc(
-    collection(db, "vacancies"),
-    {
-      ...vacancy,
-      createdAt: serverTimestamp(),
-    }
-  );
-
-  return docRef;
+export const fetchVacancies = async (params?: Record<string, string>) => {
+  const data = await getVacanciesApi(params);
+  return unwrapList(data).map(mapVacancy);
 };
 
-export const getVacancies = async () => {
-  const snapshot = await getDocs(
-    collection(db, "vacancies")
-  );
+export const getVacancies = fetchVacancies;
 
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Vacancy[];
-};
+export const fetchVacancyById = async (id: string | number) => mapVacancy(await getVacancy(id));
+export const getVacancyById = fetchVacancyById;
 
-export const getVacancyById = async (
-  id: string
-) => {
-  const vacancyRef = doc(
-    db,
-    "vacancies",
-    id
-  );
+export async function createVacancyApi(data: Record<string, unknown>) {
+  return createVacancy(data);
+}
 
-  const vacancySnap = await getDoc(
-    vacancyRef
-  );
+export async function updateVacancyApi(id: string | number, data: Record<string, unknown>) {
+  return updateVacancy(id, data);
+}
 
-  if (!vacancySnap.exists()) {
-    return null;
-  }
+export async function deleteVacancyApi(id: string | number) {
+  return deleteVacancy(id);
+}
 
-  return {
-    id: vacancySnap.id,
-    ...vacancySnap.data(),
-  } as Vacancy;
-};
+export async function pauseVacancyApi(id: string | number) {
+  return pauseVacancy(id);
+}
 
-export const getVacanciesByCompany = async (
-  company: string
-) => {
-  const q = query(
-    collection(db, "vacancies"),
-    where("company", "==", company)
-  );
+export async function archiveVacancyApi(id: string | number) {
+  return archiveVacancy(id);
+}
 
-  const snapshot = await getDocs(q);
+export async function fetchEmployerVacancies() {
+  const data = await getEmployerVacanciesApi();
+  return unwrapList(data).map(mapVacancy);
+}
 
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  })) as Vacancy[];
-};
+export async function applyToVacancy(vacancyId: string | number, coverLetter?: string) {
+  return applyApi(vacancyId, coverLetter);
+}
 
-export const deleteVacancy = async (
-  vacancyId: string
-) => {
-  await deleteDoc(
-    doc(db, "vacancies", vacancyId)
-  );
-};
+export async function submitApplication(vacancyId: string | number, coverLetter?: string) {
+  return applyApi(vacancyId, coverLetter);
+}
 
-export const searchVacancies = async (
-  keyword: string
-) => {
-  const snapshot = await getDocs(
-    collection(db, "vacancies")
-  );
+export async function fetchStudentApplications() {
+  return getStudentApplications();
+}
 
-  const vacancies = snapshot.docs.map(
-    (doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    })
-  ) as Vacancy[];
+export async function fetchEmployerApplications() {
+  return getEmployerApplicationsApi();
+}
 
-  return vacancies.filter(
-    (job) =>
-      job.title
-        ?.toLowerCase()
-        .includes(
-          keyword.toLowerCase()
-        ) ||
-      job.company
-        ?.toLowerCase()
-        .includes(
-          keyword.toLowerCase()
-        ) ||
-      job.location
-        ?.toLowerCase()
-        .includes(
-          keyword.toLowerCase()
-        )
-  );
-};
+export async function changeApplicationStatus(applicationId: number, status: string) {
+  return updateApplicationStatus(applicationId, status);
+}
 
-export const getVacanciesForEmployer = async (employerId: string) => {
-  const q = query(collection(db, "vacancies"), where("employerId", "==", employerId));
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() })) as Vacancy[];
-};
-
-export const updateVacancy = async (vacancyId: string, data: Partial<Vacancy>) => {
-  await updateDoc(doc(db, "vacancies", vacancyId), data);
-};
+export type { ApiVacancy };

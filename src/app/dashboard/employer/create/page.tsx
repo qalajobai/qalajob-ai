@@ -1,22 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
-import {
-  addDoc,
-  collection,
-  getDoc,
-  getDocs,
-  doc,
-  query,
-  where,
-  serverTimestamp,
-} from "firebase/firestore";
-
-import { auth } from "@/firebase/config";
-import { db } from "@/firebase/firestore";
+import { createVacancy } from "@/lib/api";
+import { useTranslations } from "@/hooks/useTranslations";
 
 export default function CreateVacancyPage() {
+  const router = useRouter();
+  const { t } = useTranslations();
   const [title, setTitle] =
     useState("");
 
@@ -56,7 +48,7 @@ export default function CreateVacancyPage() {
       !phone
     ) {
       alert(
-        "Please fill all required fields"
+        t("employerCreate.fillRequired")
       );
       return;
     }
@@ -64,104 +56,25 @@ export default function CreateVacancyPage() {
     try {
       setLoading(true);
 
-      const user =
-        auth.currentUser;
+      
 
-      if (!user) {
-        alert(
-          "Please login first"
-        );
-        return;
-      }
-
-      const userSnap =
-  await getDoc(
-    doc(
-      db,
-      "users",
-      user.uid
-    )
-  );
-
-const subscription =
-  userSnap.data()
-    ?.subscription ||
-  "free";
-
-if (
-  subscription ===
-  "free"
-) {
-
-  const q =
-    query(
-      collection(
-        db,
-        "vacancies"
-      ),
-      where(
-        "employerId",
-        "==",
-        user.uid
-      )
-    );
-
-  const vacancySnap =
-    await getDocs(q);
-
-  const totalVacancies =
-    vacancySnap.size;
-
-  if (
-    totalVacancies >= 3
-  ) {
-
-    alert(
-      "Free plan allows only 3 vacancies. Upgrade to Business."
-    );
-
-    return;
-
-  }
-
-}
-
-      await addDoc(
-        collection(
-          db,
-          "vacancies"
-        ),
-        {
-          employerId:
-            user.uid,
-
-          title,
-
-          company,
-
-          location,
-
-          salary:
-            Number(salary),
-
-          type,
-
-          phone,
-
-          requirements,
-
-          benefits,
-
-          description,
-
-          createdAt:
-  serverTimestamp(),
-        }
-      );
+      
+    await createVacancy({
+  title,
+  company_name: company,
+  city: location,
+  salary: Number(salary),
+  job_type: type,
+  phone,
+  requirements,
+  benefits,
+  description,
+});
 
       alert(
-        "Vacancy created successfully"
+        t("employerCreate.success")
       );
+      router.push("/dashboard/employer/vacancies");
 
       setTitle("");
       setCompany("");
@@ -177,7 +90,7 @@ if (
       console.error(error);
 
       alert(
-        "Error creating vacancy"
+        t("employerCreate.error")
       );
     } finally {
       setLoading(false);
@@ -188,18 +101,18 @@ if (
     <div className="p-8 text-white">
 
       <h1 className="text-4xl font-black">
-        Create Vacancy
+        {t("employerCreate.title")}
       </h1>
 
-      <p className="text-white/50 mt-2">
-        Publish a new job vacancy
-      </p>
+       <p className="text-white/50 mt-2">
+         {t("employerCreate.subtitle")}
+       </p>
 
       <div className="mt-10 space-y-5 max-w-4xl">
 
         <input
           type="text"
-          placeholder="Job Title"
+          placeholder={t("employerCreate.jobTitle")}
           value={title}
           onChange={(e) =>
             setTitle(
@@ -211,7 +124,7 @@ if (
 
         <input
           type="text"
-          placeholder="Company Name"
+          placeholder={t("employerCreate.companyName")}
           value={company}
           onChange={(e) =>
             setCompany(
@@ -223,7 +136,7 @@ if (
 
         <input
           type="text"
-          placeholder="Location"
+          placeholder={t("employerCreate.location")}
           value={location}
           onChange={(e) =>
             setLocation(
@@ -235,7 +148,7 @@ if (
 
         <input
           type="number"
-          placeholder="Salary"
+          placeholder={t("employerCreate.salary")}
           value={salary}
           onChange={(e) =>
             setSalary(
@@ -254,30 +167,30 @@ if (
           }
           className="w-full p-4 rounded-2xl bg-white/5 border border-white/10"
         >
-          <option value="">
-            Select Type
-          </option>
+           <option value="">
+             {t("employerCreate.selectType")}
+           </option>
 
           <option value="Full Time">
-            Full Time
+            {t("employerCreate.fullTime")}
           </option>
 
           <option value="Part Time">
-            Part Time
+            {t("employerCreate.partTime")}
           </option>
 
           <option value="Internship">
-            Internship
+            {t("employerCreate.internship")}
           </option>
 
           <option value="Remote">
-            Remote
+            {t("employerCreate.remote")}
           </option>
         </select>
 
         <input
           type="text"
-          placeholder="Contact Number (WhatsApp)"
+          placeholder={t("employerCreate.contactNumber")}
           value={phone}
           onChange={(e) =>
             setPhone(
@@ -288,7 +201,7 @@ if (
         />
 
         <textarea
-          placeholder="Requirements"
+          placeholder={t("employerCreate.requirements")}
           value={requirements}
           onChange={(e) =>
             setRequirements(
@@ -299,7 +212,7 @@ if (
         />
 
         <textarea
-          placeholder="Benefits"
+          placeholder={t("employerCreate.benefits")}
           value={benefits}
           onChange={(e) =>
             setBenefits(
@@ -310,7 +223,7 @@ if (
         />
 
         <textarea
-          placeholder="Job Description"
+          placeholder={t("employerCreate.description")}
           value={description}
           onChange={(e) =>
             setDescription(
@@ -326,8 +239,8 @@ if (
           className="px-8 py-4 rounded-2xl bg-cyan-500 text-black font-bold disabled:opacity-50"
         >
           {loading
-            ? "Publishing..."
-            : "Publish Vacancy"}
+            ? t("employerCreate.publishing")
+            : t("employerCreate.publish")}
         </button>
 
       </div>

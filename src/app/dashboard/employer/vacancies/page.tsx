@@ -3,17 +3,15 @@
 import { useEffect, useState } from "react";
 
 import Link from "next/link";
-
-import { auth } from "@/firebase/config";
-
-
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  getEmployerVacancies,
-  deleteEmployerVacancy,
-} from "@/lib/employer";
+  fetchEmployerVacancies,
+  deleteVacancyApi,
+} from "@/lib/vacancies";
 
 export default function MyVacanciesPage() {
+  const { t } = useTranslations();
 
   const [vacancies, setVacancies] =
     useState<any[]>([]);
@@ -21,25 +19,10 @@ export default function MyVacanciesPage() {
   const [loading, setLoading] =
     useState(true);
 
-  useEffect(() => {
-
-    loadVacancies();
-
-  }, []);
-
-  const loadVacancies = async () => {
-
+  async function loadVacancies() {
     try {
-
-      const user =
-        auth.currentUser;
-
-      if (!user) return;
-
       const data =
-        await getEmployerVacancies(
-          user.uid
-        );
+  await fetchEmployerVacancies();
 
       setVacancies(data);
 
@@ -52,8 +35,11 @@ export default function MyVacanciesPage() {
       setLoading(false);
 
     }
+  }
 
-  };
+  useEffect(() => {
+    void loadVacancies();
+  }, []);
 
   const handleDelete = async (
     vacancyId: string
@@ -61,22 +47,16 @@ export default function MyVacanciesPage() {
 
     const confirmed =
       confirm(
-        "Delete this vacancy?"
+        t("employerVacancies.deleteConfirm")
       );
 
     if (!confirmed) return;
 
     try {
 
-      const user =
-        auth.currentUser;
-
-      if (!user) return;
-
-      await deleteEmployerVacancy(
-        user.uid,
-        vacancyId
-      );
+      await deleteVacancyApi(
+  vacancyId
+);
 
       setVacancies((prev) =>
         prev.filter(
@@ -86,7 +66,7 @@ export default function MyVacanciesPage() {
       );
 
       alert(
-        "Vacancy deleted"
+        t("employerVacancies.deleteSuccess")
       );
 
     } catch (error) {
@@ -94,7 +74,7 @@ export default function MyVacanciesPage() {
       console.error(error);
 
       alert(
-        "Delete error"
+        t("employerVacancies.deleteError")
       );
 
     }
@@ -104,7 +84,7 @@ export default function MyVacanciesPage() {
   if (loading) {
     return (
       <div className="p-8 text-white">
-        Loading...
+        {t("employerVacancies.loading")}
       </div>
     );
   }
@@ -113,11 +93,11 @@ export default function MyVacanciesPage() {
     <div className="p-8 text-white">
 
       <h1 className="text-4xl font-black">
-        My Vacancies
+        {t("employerVacancies.title")}
       </h1>
 
       <p className="text-white/50 mt-2">
-        Manage your job vacancies
+        {t("employerVacancies.subtitle")}
       </p>
 
       <div className="grid gap-6 mt-10">
@@ -134,7 +114,7 @@ export default function MyVacanciesPage() {
             </h2>
 
             <p className="text-cyan-400 mt-2">
-              {vacancy.company}
+              {vacancy.company_name}
             </p>
 
             <p className="text-white/60 mt-2">
@@ -155,7 +135,7 @@ export default function MyVacanciesPage() {
   href={`/dashboard/employer/vacancies/edit/${vacancy.id}`}
   className="px-5 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
 >
-  Edit
+  {t("employerVacancies.edit")}
 </Link>
 
               <button
@@ -166,7 +146,7 @@ export default function MyVacanciesPage() {
                 }
                 className="px-5 py-3 rounded-2xl bg-red-500 text-white font-bold"
               >
-                Delete
+                {t("employerVacancies.delete")}
               </button>
 
             </div>
@@ -180,7 +160,7 @@ export default function MyVacanciesPage() {
           <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
 
             <p className="text-white/40">
-              No vacancies yet
+              {t("employerVacancies.noVacancies")}
             </p>
 
           </div>

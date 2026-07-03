@@ -1,6 +1,10 @@
-import type { Timestamp } from "firebase/firestore";
-
-export type EmployerSubscription = "free" | "pro" | "business" | "Free" | "Pro" | "Business";
+export type EmployerSubscription =
+  | "free"
+  | "pro"
+  | "business"
+  | "Free"
+  | "Pro"
+  | "Business";
 
 export interface EmployerUser {
   uid: string;
@@ -35,10 +39,13 @@ export interface EmployerVacancy {
   phone?: string;
   type: string;
   description: string;
-  createdAt?: Timestamp | Date | null;
+  createdAt?: Date | null;
 }
 
-export type ApplicationStatus = "pending" | "accepted" | "rejected";
+export type ApplicationStatus =
+  | "pending"
+  | "accepted"
+  | "rejected";
 
 export interface EmployerApplication {
   id?: string;
@@ -46,7 +53,7 @@ export interface EmployerApplication {
   studentId: string;
   employerId: string;
   status: ApplicationStatus;
-  createdAt?: Timestamp | Date | null;
+  createdAt?: Date | null;
   studentName?: string;
   studentEmail?: string | null;
   university?: string;

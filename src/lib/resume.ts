@@ -1,32 +1,28 @@
-import {
-  doc,
-  setDoc,
-  getDoc,
-} from "firebase/firestore";
+import { getResume as getResumeApi, saveResume as saveResumeApi } from "@/lib/api";
 
-import { db } from "@/firebase/firestore";
+export async function getResume(_uid?: string) {
+  const data = await getResumeApi();
+  return { ...data, resume: data.content };
+}
 
-export const saveResume = async (
-  uid: string,
-  data: any
-) => {
-  await setDoc(
-    doc(db, "resumes", uid),
-    data,
-    { merge: true }
-  );
-};
-
-export const getResume = async (
-  uid: string
-) => {
-  const snapshot = await getDoc(
-    doc(db, "resumes", uid)
-  );
-
-  if (!snapshot.exists()) {
-    return null;
+export async function saveResume(
+  uidOrData: string | Record<string, unknown>,
+  data?: Record<string, unknown> | string
+) {
+  let content = "";
+  if (typeof uidOrData === "string") {
+    if (typeof data === "string") content = data;
+    else content = (data?.resume as string) || (data?.content as string) || "";
+  } else {
+    content = (uidOrData.content as string) || (uidOrData.resume as string) || "";
   }
+  return saveResumeApi({ content });
+}
 
-  return snapshot.data();
-};
+export async function getUserResume() {
+  return getResume();
+}
+
+export async function updateUserResume(content: string) {
+  return saveResume(content);
+}

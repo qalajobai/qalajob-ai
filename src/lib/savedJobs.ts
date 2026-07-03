@@ -1,50 +1,31 @@
 import {
-  collection,
-  addDoc,
-  getDocs,
-  deleteDoc,
-  query,
-  where,
-  doc,
-  serverTimestamp,
-} from "firebase/firestore";
+  getSavedJobs as getSavedJobsApi,
+  saveJob as saveJobApi,
+  unsaveJob,
+} from "@/lib/api";
 
-import { db } from "@/firebase/firestore";
+export async function fetchSavedJobs() {
+  return getSavedJobsApi();
+}
 
-export const saveJob = async (
-  userId: string,
-  vacancyId: string
-) => {
-  return await addDoc(
-    collection(db, "savedJobs"),
-    {
-      userId,
-      vacancyId,
-      createdAt: serverTimestamp(),
-    }
-  );
-};
+export async function getSavedJobs() {
+  return getSavedJobsApi();
+}
 
-export const getSavedJobs = async (
-  userId: string
-) => {
-  const q = query(
-    collection(db, "savedJobs"),
-    where("userId", "==", userId)
-  );
+export async function saveJob(
+  vacancyId: string | number
+) {
+  return saveJobApi(vacancyId);
+}
 
-  const snapshot = await getDocs(q);
+export async function addSavedJob(
+  vacancyId: string | number
+) {
+  return saveJobApi(vacancyId);
+}
 
-  return snapshot.docs.map((doc) => ({
-    id: doc.id,
-    ...doc.data(),
-  }));
-};
-
-export const removeSavedJob = async (
-  savedJobId: string
-) => {
-  await deleteDoc(
-    doc(db, "savedJobs", savedJobId)
-  );
-};
+export async function removeSavedJob(
+  savedJobId: number
+) {
+  return unsaveJob(savedJobId);
+}

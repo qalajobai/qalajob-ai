@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
-import Sidebar from "@/components/dashboard/Sidebar";
+import Sidebar from "@/app/components/dashboard/Sidebar";
+import { useTranslations } from "@/hooks/useTranslations";
 
-import { auth } from "@/firebase/config";
 import { getVacancyById } from "@/lib/vacancies";
-import { applyToVacancy } from "@/lib/applications";
+import { applyToVacancy } from "@/lib/api";
 
 export default function VacancyDetailsPage() {
+  const { t } = useTranslations();
   const params = useParams();
 
   const [job, setJob] = useState<any>(null);
@@ -22,8 +23,6 @@ export default function VacancyDetailsPage() {
         const data = await getVacancyById(
           params.id as string
         );
-
-        console.log("JOB DATA:", data);
 
         setJob(data);
       } catch (error) {
@@ -38,38 +37,19 @@ export default function VacancyDetailsPage() {
 
   const handleApply = async () => {
     try {
-      const user = auth.currentUser;
-
-      if (!user) {
-        alert("Please login first");
-        return;
-      }
+      
 
       if (!job) return;
 
       setApplying(true);
 
-      await applyToVacancy({
-        studentId: user.uid,
+      await applyToVacancy(job.id);
 
-        studentEmail: user.email,
-
-        vacancyId: job.id,
-
-        employerId: job.employerId,
-
-        vacancyTitle: job.title,
-
-        company: job.company,
-      });
-
-      alert(
-        "Application submitted successfully 🚀"
-      );
+      alert(t("studentJobDetails.applySuccess"));
     } catch (error) {
       console.error(error);
 
-      alert("Application error");
+      alert(t("studentJobDetails.applyError"));
     } finally {
       setApplying(false);
     }
@@ -78,7 +58,7 @@ export default function VacancyDetailsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#030712] text-white p-10">
-        Loading...
+        {t("studentJobDetails.loading")}
       </div>
     );
   }
@@ -86,7 +66,7 @@ export default function VacancyDetailsPage() {
   if (!job) {
     return (
       <div className="min-h-screen bg-[#030712] text-white p-10">
-        Vacancy not found
+        {t("studentJobDetails.notFound")}
       </div>
     );
   }
@@ -107,80 +87,80 @@ export default function VacancyDetailsPage() {
         <div className="grid md:grid-cols-4 gap-6 mt-10">
           <div className="rounded-3xl border border-white/10 p-6">
             <h3 className="font-bold mb-2">
-              Salary
+              {t("studentJobDetails.salary")}
             </h3>
 
             <p>
               {job.salary
                 ? `${job.salary} ₸`
-                : "Not specified"}
+                : t("studentJobDetails.notSpecified")}
             </p>
           </div>
 
           <div className="rounded-3xl border border-white/10 p-6">
             <h3 className="font-bold mb-2">
-              Location
+              {t("studentJobDetails.location")}
             </h3>
 
             <p>
               {job.location ||
-                "Not specified"}
+                t("studentJobDetails.notSpecified")}
             </p>
           </div>
 
           <div className="rounded-3xl border border-white/10 p-6">
             <h3 className="font-bold mb-2">
-              Type
+              {t("studentJobDetails.type")}
             </h3>
 
             <p>
               {job.type ||
-                "Not specified"}
+                t("studentJobDetails.notSpecified")}
             </p>
           </div>
 
           <div className="rounded-3xl border border-white/10 p-6">
             <h3 className="font-bold mb-2">
-              Contact
+              {t("studentJobDetails.contact")}
             </h3>
 
             <p>
               {job.phone ||
-                "Not specified"}
+                t("studentJobDetails.notSpecified")}
             </p>
           </div>
         </div>
 
         <div className="mt-8 rounded-3xl border border-white/10 p-6">
           <h2 className="text-2xl font-bold mb-4">
-            Description
+            {t("studentJobDetails.description")}
           </h2>
 
           <p className="text-white/70 whitespace-pre-wrap">
             {job.description ||
-              "No description provided"}
+              t("studentJobDetails.noDescription")}
           </p>
         </div>
 
         <div className="mt-8 rounded-3xl border border-white/10 p-6">
           <h2 className="text-2xl font-bold mb-4">
-            Requirements
+            {t("studentJobDetails.requirements")}
           </h2>
 
           <p className="text-white/70 whitespace-pre-wrap">
             {job.requirements ||
-              "No requirements provided"}
+              t("studentJobDetails.noRequirements")}
           </p>
         </div>
 
         <div className="mt-8 rounded-3xl border border-white/10 p-6">
           <h2 className="text-2xl font-bold mb-4">
-            Benefits
+            {t("studentJobDetails.benefits")}
           </h2>
 
           <p className="text-white/70 whitespace-pre-wrap">
             {job.benefits ||
-              "No benefits provided"}
+              t("studentJobDetails.noBenefits")}
           </p>
         </div>
 
@@ -191,8 +171,8 @@ export default function VacancyDetailsPage() {
             className="px-8 py-4 rounded-2xl bg-cyan-500 text-black font-bold hover:bg-cyan-400 transition disabled:opacity-50"
           >
             {applying
-              ? "Applying..."
-              : "Apply Now"}
+              ? t("studentJobDetails.applying")
+              : t("studentJobDetails.applyNow")}
           </button>
 
           {job.phone && (
@@ -205,7 +185,7 @@ export default function VacancyDetailsPage() {
               rel="noopener noreferrer"
               className="px-8 py-4 rounded-2xl bg-green-500 text-black font-bold hover:bg-green-400 transition"
             >
-              WhatsApp
+              {t("studentJobDetails.whatsapp")}
             </a>
           )}
         </div>

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 
 import "./globals.css";
 
 import { LanguageProvider } from "@/context/LanguageContext";
+import { AuthProvider } from "@/context/AuthContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,15 +22,18 @@ export const metadata: Metadata = {
   description: "AI-powered HR platform for students and employers",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const storedLocale = cookieStore.get("qalajob-locale")?.value || "kk";
+  const lang = storedLocale === "ru" ? "ru" : storedLocale === "en" ? "en" : "kk";
 
   return (
     <html
-      lang="en"
+      lang={lang}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
 
@@ -46,9 +51,9 @@ export default function RootLayout({
 >
 
         <LanguageProvider>
-
-          {children}
-
+          <AuthProvider>
+            {children}
+          </AuthProvider>
         </LanguageProvider>
 
       </body>

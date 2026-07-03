@@ -1,219 +1,185 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-import {
-  collection,
-  getDocs,
-} from "firebase/firestore";
-
-import { db } from "@/firebase/firestore";
+import Link from "next/link";
+import { useTranslations } from "@/hooks/useTranslations";
+import { useAuthGuard } from "@/hooks/useAuthGuard";
+import { getUsers, getVacancies } from "@/lib/api";
 
 export default function AdminDashboard() {
-  const [users, setUsers] =
-    useState(0);
-
-  const [students, setStudents] =
-    useState(0);
-
-  const [employers, setEmployers] =
-    useState(0);
-
-  const [vacancies, setVacancies] =
-    useState(0);
-
-  const [loading, setLoading] =
-    useState(true);
+  const { t } = useTranslations();
+  const { loading: authLoading } = useAuthGuard("admin");
+  const [users, setUsers] = useState(0);
+  const [students, setStudents] = useState(0);
+  const [employers, setEmployers] = useState(0);
+  const [vacanciesCount, setVacanciesCount] = useState(0);
+  const [bannedUsers, setBannedUsers] = useState(0);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadStats =
-      async () => {
-        try {
-          const usersSnap =
-            await getDocs(
-              collection(
-                db,
-                "users"
-              )
-            );
+    if (authLoading) return;
+    const loadStats = async () => {
+      try {
+        const [usersData, vacanciesData] = await Promise.all([
+          getUsers(),
+          getVacancies(),
+        ]);
 
-          const vacanciesSnap =
-            await getDocs(
-              collection(
-                db,
-                "vacancies"
-              )
-            );
+        setUsers(usersData.length);
+        setVacanciesCount(vacanciesData.length);
+        setStudents(usersData.filter((u) => u.role === "student").length);
+        setEmployers(usersData.filter((u) => u.role === "employer").length);
+        setBannedUsers(usersData.filter((u) => u.is_banned).length);
+      } catch (error) {
+        console.error("Admin Dashboard Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void loadStats();
+  }, [authLoading]);
 
-          setUsers(
-            usersSnap.size
-          );
-
-          setVacancies(
-            vacanciesSnap.size
-          );
-
-          let studentCount = 0;
-          let employerCount = 0;
-
-          usersSnap.forEach(
-            (userDoc) => {
-              const data =
-                userDoc.data();
-
-              if (
-                data.role ===
-                "student"
-              ) {
-                studentCount++;
-              }
-
-              if (
-                data.role ===
-                "employer"
-              ) {
-                employerCount++;
-              }
-            }
-          );
-
-          setStudents(
-            studentCount
-          );
-
-          setEmployers(
-            employerCount
-          );
-        } catch (error) {
-          console.error(
-            "Admin Dashboard Error:",
-            error
-          );
-        } finally {
-          setLoading(false);
-        }
-      };
-
-    loadStats();
-  }, []);
-
-  if (loading) {
+  if (authLoading || loading) {
     return (
-      <main className="min-h-screen bg-[#030712] text-white flex items-center justify-center">
-        <h1 className="text-3xl font-bold">
-          Loading...
-        </h1>
-      </main>
+      <div className="text-white p-10 flex items-center justify-center min-h-[60vh]">
+        <div className="text-center">
+          <div className="animate-spin w-10 h-10 border-4 border-cyan-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-white/50">{t("common.loading")}</p>
+        </div>
+      </div>
     );
   }
 
+  const statCards = [
+    {
+      label: t("admin.dashboard.totalUsers"),
+      value: users,
+      color: "cyan",
+      icon: "👥",
+    },
+    {
+      label: t("admin.dashboard.students"),
+      value: students,
+      color: "green",
+      icon: "🎓",
+    },
+    {
+      label: t("admin.dashboard.employers"),
+      value: employers,
+      color: "purple",
+      icon: "🏢",
+    },
+    {
+      label: t("admin.dashboard.vacancies"),
+      value: vacanciesCount,
+      color: "orange",
+      icon: "💼",
+    },
+  ];
+
+  const colorMap: Record<string, { border: string; bg: string; text: string }> = {
+    cyan: {
+      border: "border-cyan-500/20",
+      bg: "bg-cyan-500/10",
+      text: "text-cyan-400",
+    },
+    green: {
+      border: "border-green-500/20",
+      bg: "bg-green-500/10",
+      text: "text-green-400",
+    },
+    purple: {
+      border: "border-purple-500/20",
+      bg: "bg-purple-500/10",
+      text: "text-purple-400",
+    },
+    orange: {
+      border: "border-orange-500/20",
+      bg: "bg-orange-500/10",
+      text: "text-orange-400",
+    },
+  };
+
+  const quickLinks = [
+    { label: t("admin.menu.users"), href: "/dashboard/admin/users", icon: "👥" },
+    { label: t("admin.menu.vacancies"), href: "/dashboard/admin/vacancies", icon: "💼" },
+    { label: t("admin.menu.applications"), href: "/dashboard/admin/applications", icon: "📋" },
+    { label: t("admin.menu.subscriptions"), href: "/dashboard/admin/subscriptions", icon: "💳" },
+    { label: t("admin.menu.settings"), href: "/dashboard/admin/settings", icon: "⚙️" },
+  ];
+
   return (
-    <div className="text-white p-10">
-
-      <h1 className="text-5xl font-black">
-        Admin Dashboard
-      </h1>
-
-      <p className="text-white/50 mt-3">
-        System Overview
-      </p>
-
-      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mt-10">
-
-        <div className="rounded-3xl border border-cyan-500/20 bg-cyan-500/10 p-6">
-
-          <h3 className="text-white/50">
-            Total Users
-          </h3>
-
-          <p className="text-5xl font-black text-cyan-400 mt-4">
-            {users}
-          </p>
-
+    <div className="text-white p-6 md:p-10 overflow-auto">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-3xl md:text-5xl font-black">
+            {t("admin.dashboard.title")} ⚙️
+          </h1>
+          <p className="text-white/50 mt-2">{t("admin.dashboard.overview")}</p>
         </div>
-
-        <div className="rounded-3xl border border-green-500/20 bg-green-500/10 p-6">
-
-          <h3 className="text-white/50">
-            Students
-          </h3>
-
-          <p className="text-5xl font-black text-green-400 mt-4">
-            {students}
-          </p>
-
+        <div className="flex items-center gap-3">
+          <span className="px-4 py-2 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-sm font-medium">
+            🟢 {t("admin.dashboard.operational")}
+          </span>
         </div>
-
-        <div className="rounded-3xl border border-purple-500/20 bg-purple-500/10 p-6">
-
-          <h3 className="text-white/50">
-            Employers
-          </h3>
-
-          <p className="text-5xl font-black text-purple-400 mt-4">
-            {employers}
-          </p>
-
-        </div>
-
-        <div className="rounded-3xl border border-orange-500/20 bg-orange-500/10 p-6">
-
-          <h3 className="text-white/50">
-            Vacancies
-          </h3>
-
-          <p className="text-5xl font-black text-orange-400 mt-4">
-            {vacancies}
-          </p>
-
-        </div>
-
       </div>
 
-      <div className="mt-10 rounded-3xl border border-white/10 bg-white/5 p-8">
-
-        <h2 className="text-2xl font-bold">
-          Platform Status
-        </h2>
-
-        <div className="mt-6 space-y-3 text-white/70">
-
-          <p>
-            ✅ Authentication System
-          </p>
-
-          <p>
-            ✅ Student Dashboard
-          </p>
-
-          <p>
-            ✅ Employer Dashboard
-          </p>
-
-          <p>
-            ✅ Resume Builder
-          </p>
-
-          <p>
-            ✅ AI Career Coach
-          </p>
-
-          <p>
-            ✅ Subscription System
-          </p>
-
-          <p>
-            ✅ Vacancy Management
-          </p>
-
-          <p>
-            ✅ Employer Vacancy Limits
-          </p>
-
-        </div>
-
+      {/* Stats Grid */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mt-8">
+        {statCards.map(({ label, value, color, icon }) => {
+          const c = colorMap[color];
+          return (
+            <div
+              key={label}
+              className={`rounded-3xl border ${c.border} ${c.bg} p-6 hover:scale-[1.02] transition-transform`}
+            >
+              <div className="flex justify-between items-start">
+                <h3 className="text-white/50 text-sm">{label}</h3>
+                <span className="text-2xl">{icon}</span>
+              </div>
+              <p className={`text-4xl md:text-5xl font-black ${c.text} mt-3`}>
+                {value}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
+      {/* Extra Stats */}
+      <div className="grid md:grid-cols-3 gap-4 mt-6">
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <p className="text-white/50 text-sm">{t("admin.dashboard.bannedUsers")}</p>
+          <p className="text-3xl font-bold text-red-400 mt-2">{bannedUsers}</p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <p className="text-white/50 text-sm">{t("admin.dashboard.platformStatus")}</p>
+          <p className="text-lg font-bold text-green-400 mt-2">
+            {t("admin.dashboard.operational")}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+          <p className="text-white/50 text-sm">{t("admin.dashboard.todayRevenue")}</p>
+          <p className="text-3xl font-bold text-emerald-400 mt-2">0 ₸</p>
+        </div>
+      </div>
+
+      {/* Quick Links */}
+      <div className="mt-10">
+        <h2 className="text-2xl font-bold mb-4">{t("common.actions")}</h2>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+          {quickLinks.map(({ label, href, icon }) => (
+            <Link
+              key={href}
+              href={href}
+              className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center hover:border-indigo-500/30 hover:bg-indigo-500/5 transition-colors"
+            >
+              <div className="text-2xl mb-2">{icon}</div>
+              <p className="text-sm font-medium">{label}</p>
+            </Link>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

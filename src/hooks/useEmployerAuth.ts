@@ -1,46 +1,59 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
 import { useRouter } from "next/navigation";
 
-import { auth } from "@/firebase/config";
 import { getEmployerUser } from "@/lib/employer";
+import { getAccessToken } from "@/lib/session";
+
 import type { EmployerUser } from "@/types/employer";
 
 export const useEmployerAuth = () => {
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
+
+  const [user, setUser] = useState<EmployerUser | null>(null);
   const [employer, setEmployer] = useState<EmployerUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    const checkEmployer = async () => {
       try {
-        if (!currentUser) {
+        const token = getAccessToken();
+
+        if (!token) {
           router.replace("/login");
           return;
         }
 
-        const data = await getEmployerUser(currentUser.uid);
+        const data = await getEmployerUser();
 
-        if (!data || data.role !== "employer") {
+        if (!data) {
+          router.replace("/login");
+          return;
+        }
+
+        if (data.role !== "employer") {
           router.replace("/dashboard");
           return;
         }
 
-        setUser(currentUser);
-        setEmployer(data);
+        setUser(data as any);
+        setEmployer(data as any);
       } catch (error) {
         console.error("Employer auth error:", error);
         router.replace("/dashboard");
       } finally {
         setLoading(false);
       }
-    });
+    };
 
-    return () => unsubscribe();
+    checkEmployer();
   }, [router]);
 
-  return { user, employer, setEmployer, loading };
+  return {
+    user,
+    employer,
+    setEmployer,
+    loading,
+  };
 };

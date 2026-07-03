@@ -2,49 +2,40 @@
 
 import { useEffect, useState } from "react";
 
-import { auth } from "@/firebase/config";
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  getApplicationsForEmployer,
+  getEmployerApplications,
   updateApplicationStatus,
 } from "@/lib/applications";
 
 export default function ApplicationsPage() {
+  const { t } = useTranslations();
   const [applications, setApplications] =
     useState<any[]>([]);
 
   const [loading, setLoading] =
     useState(true);
 
-  useEffect(() => {
-    loadApplications();
-  }, []);
-
-  const loadApplications = async () => {
+  async function loadApplications() {
     try {
-      const user = auth.currentUser;
-
-      if (!user) {
-        setLoading(false);
-        return;
-      }
-
-      const data =
-        await getApplicationsForEmployer(
-          user.uid
-        );
-
+     const data =
+  await getEmployerApplications();
       setApplications(data);
     } catch (error) {
       console.error(error);
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  useEffect(() => {
+    void loadApplications();
+  }, []);
 
   const handleAccept = async (
-    id: string
-  ) => {
+  id: string | number
+) => {
     try {
       await updateApplicationStatus(
         id,
@@ -58,9 +49,9 @@ export default function ApplicationsPage() {
     }
   };
 
-  const handleReject = async (
-    id: string
-  ) => {
+const handleReject = async (
+  id: string | number
+) => {
     try {
       await updateApplicationStatus(
         id,
@@ -77,7 +68,7 @@ export default function ApplicationsPage() {
   if (loading) {
     return (
       <div className="p-8 text-white">
-        Loading...
+        {t("employerApplications.loading")}
       </div>
     );
   }
@@ -86,7 +77,7 @@ export default function ApplicationsPage() {
     <div className="p-8 text-white">
 
       <h1 className="text-4xl font-black">
-        Applications
+        {t("employerApplications.title")}
       </h1>
 
       <p className="text-white/50 mt-2">
@@ -105,7 +96,7 @@ export default function ApplicationsPage() {
             p-8
             "
           >
-            No applications yet
+            {t("employerApplications.noApplications")}
           </div>
         )}
 
@@ -214,7 +205,7 @@ export default function ApplicationsPage() {
 
                 <p className="mt-2">
                   {app.course ||
-                    "Not specified"}
+                    t("common.notSpecified")}
                 </p>
               </div>
 
@@ -231,7 +222,7 @@ export default function ApplicationsPage() {
 
                 <p className="mt-2">
                   {app.major ||
-                    "Not specified"}
+                    t("common.notSpecified")}
                 </p>
               </div>
 
@@ -243,12 +234,12 @@ export default function ApplicationsPage() {
                 "
               >
                 <p className="text-white/50">
-                  Phone
+                  {t("common.phone")}
                 </p>
 
                 <p className="mt-2">
                   {app.phone ||
-                    "Not specified"}
+                    t("common.notSpecified")}
                 </p>
               </div>
 
@@ -265,7 +256,7 @@ export default function ApplicationsPage() {
 
                 <p className="mt-2 break-words">
                   {app.skills ||
-                    "Not specified"}
+                    t("common.notSpecified")}
                 </p>
               </div>
 
@@ -290,7 +281,7 @@ export default function ApplicationsPage() {
                   transition
                   "
                 >
-                  View Resume
+                  {t("employerApplications.viewResume")}
                 </a>
 
               )}
@@ -310,7 +301,7 @@ export default function ApplicationsPage() {
                 transition
                 "
               >
-                Accept
+                {t("employerApplications.accept")}
               </button>
 
               <button
@@ -328,7 +319,7 @@ export default function ApplicationsPage() {
                 transition
                 "
               >
-                Reject
+                {t("employerApplications.reject")}
               </button>
 
             </div>

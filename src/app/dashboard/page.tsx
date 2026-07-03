@@ -1,85 +1,65 @@
 "use client";
 
 import { useEffect } from "react";
-
 import { useRouter } from "next/navigation";
-
-import { auth } from "@/firebase/config";
-
-import { getUserRole }
-from "@/lib/auth";
+import { getMe } from "@/lib/api";
 
 export default function DashboardPage() {
-
   const router = useRouter();
 
   useEffect(() => {
-
-    const checkRole =
-      async () => {
-
-        const user =
-          auth.currentUser;
+    const checkRole = async () => {
+      try {
+        const user = await getMe();
 
         if (!user) {
-
           router.push("/login");
-
           return;
-
         }
 
-        const userData =
-          await getUserRole(
-            user.uid
-          );
-
-        if (!userData) return;
-
-        if (
-          userData.role ===
-          "student"
-        ) {
-
-          router.push(
+        if (user.role === "student") {
+          router.replace(
             "/dashboard/student"
           );
-
+          return;
         }
 
-        if (
-          userData.role ===
-          "employer"
-        ) {
-
-          router.push(
+        if (user.role === "employer") {
+          router.replace(
             "/dashboard/employer"
           );
-
+          return;
         }
 
-        if (
-          userData.role ===
-          "admin"
-        ) {
-
-          router.push(
+        if (user.role === "admin") {
+          router.replace(
             "/dashboard/admin"
           );
-
+          return;
         }
 
-      };
+        router.push("/login");
+      } catch (error) {
+        console.error(error);
 
-    checkRole();
+        router.push("/login");
+      }
+    };
 
+    void checkRole();
   }, [router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center text-white">
-
+    <div
+      className="
+        min-h-screen
+        flex
+        items-center
+        justify-center
+        text-white
+      "
+    >
       Loading Dashboard...
-
     </div>
   );
 }

@@ -1,0 +1,12 @@
+WARNING 2026-06-27 22:20:40,082 views 6212 16016 Failed login attempt for testuser@example.com from 127.0.0.1
+WARNING 2026-06-27 22:20:40,089 middleware 6212 16016 AUTH_FAILURE {'method': 'POST', 'path': '/api/v1/auth/login/', 'status': 401, 'user': 'anon', 'duration_ms': 547.5, 'ip': '127.0.0.1'}
+WARNING 2026-06-27 22:20:41,201 views 6212 16016 Failed login attempt for testuser@example.com from 127.0.0.1
+WARNING 2026-06-27 22:20:41,210 middleware 6212 16016 AUTH_FAILURE {'method': 'POST', 'path': '/api/v1/auth/login/', 'status': 401, 'user': 'anon', 'duration_ms': 559.5, 'ip': '127.0.0.1'}
+WARNING 2026-06-27 22:21:07,527 views 14380 9132 Failed login attempt for testuser@example.com from 127.0.0.1
+WARNING 2026-06-27 22:21:07,530 middleware 14380 9132 AUTH_FAILURE {'method': 'POST', 'path': '/api/v1/auth/login/', 'status': 401, 'user': 'anon', 'duration_ms': 542.53, 'ip': '127.0.0.1'}
+WARNING 2026-06-27 22:21:27,899 views 9704 13248 Failed login attempt for testuser@example.com from 127.0.0.1
+WARNING 2026-06-27 22:21:27,909 middleware 9704 13248 AUTH_FAILURE {'method': 'POST', 'path': '/api/v1/auth/login/', 'status': 401, 'user': 'anon', 'duration_ms': 567.54, 'ip': '127.0.0.1'}
+WARNING 2026-06-27 22:35:43,719 views 2348 2660 Failed login attempt for ras@gmail.com from 127.0.0.1
+WARNING 2026-06-27 22:35:43,719 middleware 2348 2660 AUTH_FAILURE {'method': 'POST', 'path': '/api/v1/auth/login/', 'status': 401, 'user': 'anon', 'duration_ms': 628.19, 'ip': '127.0.0.1'}
+WARNING 2026-06-27 22:44:20,837 middleware 2348 16764 AUTH_FAILURE {'method': 'GET', 'path': '/api/v1/users/', 'status': 401, 'user': 'anon', 'duration_ms': 3.85, 'ip': '127.0.0.1'}
+WARNING 2026-06-27 22:44:51,325 middleware 2348 16764 AUTH_FAILURE {'method': 'GET', 'path': '/api/v1/auth/resend-verification/', 'status': 401, 'user': 'anon', 'duration_ms': 6.55, 'ip': '127.0.0.1'}

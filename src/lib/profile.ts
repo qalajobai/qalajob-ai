@@ -1,215 +1,91 @@
-import {
-  doc,
-  setDoc,
-  getDoc,
-} from "firebase/firestore";
+import { getProfile as getProfileApi, saveProfile as saveProfileApi, type ApiProfile } from "@/lib/api";
 
-import { db } from "@/firebase/firestore";
+export type ProfileData = Omit<ApiProfile, "skills"> & { resume?: string; skills: string };
 
-export const saveProfile = async (
-  uid: string,
-  data: any
-) => {
-  await setDoc(
-    doc(db, "profiles", uid),
-    {
-      ...data,
-      updatedAt: Date.now(),
-    },
-    { merge: true }
-  );
-};
-
-export const getProfile = async (
-  uid: string
-) => {
-  const snapshot = await getDoc(
-    doc(db, "profiles", uid)
-  );
-
-  if (!snapshot.exists()) {
-    return null;
-  }
-
-  return snapshot.data();
-};
-
-export const calculateProfileCompletion = (
-  profile: any
-) => {
-  const fields = [
-    "fullName",
-    "university",
-    "major",
-    "course",
-    "city",
-    "phone",
-    "github",
-    "linkedin",
-    "skills",
-    "about",
-  ];
-
-  let completed = 0;
-
-  fields.forEach((field) => {
-    if (
-      profile?.[field] &&
-      profile[field]
-        .toString()
-        .trim() !== ""
-    ) {
-      completed++;
-    }
-  });
-
-  return Math.round(
-    (completed / fields.length) * 100
-  );
-};
-
-export const calculateAIScore = (
-  profile: any,
-  resume: string
-) => {
-  let score = 0;
-
-  if (profile?.github) score += 15;
-  if (profile?.linkedin) score += 15;
-  if (profile?.skills) score += 20;
-  if (profile?.about) score += 15;
-  if (profile?.university) score += 10;
-  if (profile?.major) score += 10;
-
-  if (
-    resume &&
-    resume.length > 300
-  ) {
-    score += 15;
-  }
-
-  return Math.min(score, 100);
-};
-
-export const analyzeResume = (
-  profile: any
-) => {
-  const skills =
-    profile?.skills?.toLowerCase() || "";
-
-  const strengths: string[] = [];
-  const missing: string[] = [];
-
-  if (
-    skills.includes("react")
-  ) {
-    strengths.push("React");
-  }
-
-  if (
-    skills.includes("next")
-  ) {
-    strengths.push("Next.js");
-  }
-
-  if (
-    skills.includes("firebase")
-  ) {
-    strengths.push("Firebase");
-  }
-
-  if (
-    skills.includes("typescript")
-  ) {
-    strengths.push("TypeScript");
-  }
-
-  if (
-    skills.includes("node")
-  ) {
-    strengths.push("Node.js");
-  }
-
-  if (
-    skills.includes("sql")
-  ) {
-    strengths.push("SQL");
-  }
-
-  if (
-    skills.includes("figma")
-  ) {
-    strengths.push("Figma");
-  }
-
-  if (
-    !skills.includes("typescript")
-  ) {
-    missing.push("TypeScript");
-  }
-
-  if (
-    !skills.includes("sql")
-  ) {
-    missing.push("SQL");
-  }
-
-  if (
-    !skills.includes("node")
-  ) {
-    missing.push("Node.js");
-  }
-
+export async function getProfile(_uid?: string): Promise<ProfileData> {
+  const data = await getProfileApi();
   return {
-    strengths,
-    missing,
+    ...data,
+    resume: data.resume_text,
+    skills: Array.isArray(data.skills) ? data.skills.join(", ") : data.skills || "",
   };
-};
+}
 
-export const calculateJobMatch = (
-  userSkills: string,
-  vacancySkills: string
-) => {
-
-  if (
-    !userSkills ||
-    !vacancySkills
-  ) {
-    return 0;
+export async function saveProfile(uidOrData: string | Record<string, unknown>, data?: Record<string, unknown>) {
+  const payload = typeof uidOrData === "string" ? (data || {}) : uidOrData;
+  if (typeof payload.skills === "string") {
+    payload.skills = (payload.skills as string)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
   }
+  return saveProfileApi(payload);
+}
 
-  const user =
-    userSkills
-      .toLowerCase()
-      .split(",")
-      .map((s) => s.trim());
+export async function getUserProfile() {
+  return getProfile();
+}
 
-  const vacancy =
-    vacancySkills
-      .toLowerCase()
-      .split(",")
-      .map((s) => s.trim());
+export async function updateUserProfile(data: Record<string, unknown>) {
+  return saveProfile(data);
+}
 
-  let matches = 0;
+export function calculateProfileCompletion(profile: ProfileData | Record<string, unknown> | null): number {
+  if (!profile) return 0;
+  const p = profile as ProfileData;
+  if (typeof p.completion === "number") return p.completion;
+  const fields = [p.name, p.university, p.major, p.city, p.skills, p.about];
+  const filled = fields.filter((f) => (Array.isArray(f) ? f.length : f)).length;
+  return Math.round((filled / fields.length) * 100);
+}
 
-  user.forEach((skill) => {
+export function calculateAIScore(
+  profile: ProfileData | Record<string, unknown> | null,
+  resumeText = ""
+): number {
+  if (!profile) return 0;
+  const p = profile as ProfileData;
+  if (p.ai_score) return p.ai_score;
+  const completion = calculateProfileCompletion(profile);
+  const skillsArr = Array.isArray(p.skills) ? p.skills : String(p.skills || "").split(",").filter(Boolean);
+  const skillsBonus = Math.min(skillsArr.length * 5, 30);
+  const resumeBonus = (resumeText || p.resume_text || p.resume || "").length > 100 ? 10 : 0;
+  return Math.min(completion + skillsBonus + resumeBonus, 100);
+}
 
-    if (
-      vacancy.includes(skill)
-    ) {
-      matches++;
-    }
+export function analyzeResume(
+  textOrProfile: string | ProfileData | Record<string, unknown>
+): { strengths: string[]; gaps: string[]; score: number } {
+  const text =
+    typeof textOrProfile === "string"
+      ? textOrProfile
+      : String(
+          (textOrProfile as ProfileData).resume_text ||
+            (textOrProfile as ProfileData).resume ||
+            ""
+        );
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const score = Math.min(Math.round(words / 5), 100);
+  return {
+    strengths: words > 50 ? ["Detailed experience", "Good length"] : ["Concise format"],
+    gaps: words < 100 ? ["Add more project details", "Include measurable achievements"] : [],
+    score,
+  };
+}
 
-  });
-
-  const score = Math.round(
-    (matches /
-      vacancy.length) *
-      100
-  );
-
-  return Math.min(
-    100,
-    Math.max(score, 0)
-  );
-};
+export function calculateJobMatch(
+  profile: ProfileData | Record<string, unknown> | null,
+  vacancy: { title?: string; description?: string }
+): number {
+  if (!profile) return 50;
+  const p = profile as ProfileData;
+  const skills = Array.isArray(p.skills)
+    ? p.skills
+    : String(p.skills || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+  const text = `${vacancy.title || ""} ${vacancy.description || ""}`.toLowerCase();
+  const matches = skills.filter((s) => text.includes(String(s).toLowerCase())).length;
+  return Math.min(50 + matches * 10, 99);
+}

@@ -1,4 +1,4 @@
-import EmployerSidebar from "@/components/dashboard/EmployerSidebar";
+import EmployerSidebar from "@/app/components/dashboard/EmployerSidebar";
 
 export default function EmployerLayout({
   children,

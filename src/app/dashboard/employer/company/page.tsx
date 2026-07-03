@@ -1,17 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  doc,
-  getDoc,
-  setDoc,
-} from "firebase/firestore";
-
-import { auth } from "@/firebase/config";
-import { db } from "@/firebase/firestore";
+  getCompany,
+  saveCompany,
+} from "@/lib/api";
 
 export default function CompanyProfilePage() {
+  const { t } = useTranslations();
   const [companyName, setCompanyName] =
     useState("");
 
@@ -34,105 +32,68 @@ export default function CompanyProfilePage() {
     useState(false);
 
   useEffect(() => {
-    const loadCompany =
-      async () => {
-        const user =
-          auth.currentUser;
+    const loadCompany = async () => {
+      try {
+        const company =
+          await getCompany();
 
-        if (!user) return;
+        if (!company) return;
 
-        const companyRef =
-          doc(
-            db,
-            "companies",
-            user.uid
-          );
+        setCompanyName(
+          company.company_name || ""
+        );
 
-        const companySnap =
-          await getDoc(
-            companyRef
-          );
+        setIndustry(
+          company.industry || ""
+        );
 
-        if (
-          companySnap.exists()
-        ) {
-          const data =
-            companySnap.data();
+        setLocation(
+          company.location || ""
+        );
 
-          setCompanyName(
-            data.companyName || ""
-          );
+        setWebsite(
+          company.website || ""
+        );
 
-          setIndustry(
-            data.industry || ""
-          );
+        setCompanySize(
+          company.company_size || ""
+        );
 
-          setLocation(
-            data.location || ""
-          );
-
-          setWebsite(
-            data.website || ""
-          );
-
-          setCompanySize(
-            data.companySize || ""
-          );
-
-          setDescription(
-            data.description || ""
-          );
-        }
-      };
+        setDescription(
+          company.description || ""
+        );
+      } catch (error) {
+        console.error(error);
+      }
+    };
 
     loadCompany();
   }, []);
 
-  const saveCompany =
+  const handleSaveCompany =
     async () => {
       try {
         setLoading(true);
 
-        const user =
-          auth.currentUser;
-
-        if (!user) {
-          alert(
-            "Please login first"
-          );
-          return;
-        }
-
-        await setDoc(
-          doc(
-            db,
-            "companies",
-            user.uid
-          ),
-          {
-            ownerId:
-              user.uid,
+        await saveCompany({
+          company_name:
             companyName,
-            industry,
-            location,
-            website,
+          industry,
+          location,
+          website,
+          company_size:
             companySize,
-            description,
-            updatedAt:
-              new Date(),
-          }
-        );
+          description,
+        });
 
         alert(
-          "Company saved successfully"
+          t("employerCompany.success")
         );
       } catch (error) {
-        console.error(
-          error
-        );
+        console.error(error);
 
         alert(
-          "Error saving company"
+          t("employerCompany.error")
         );
       } finally {
         setLoading(false);
@@ -141,21 +102,19 @@ export default function CompanyProfilePage() {
 
   return (
     <div className="p-8 text-white">
-
       <h1 className="text-4xl font-black">
-        Company Profile
+        {t("employerCompany.title")}
       </h1>
 
       <p className="text-white/50 mt-2">
-        Manage your company
-        information
+        {t("employerCompany.subtitle")}
       </p>
 
       <div className="mt-10 space-y-5 max-w-4xl">
 
         <input
           type="text"
-          placeholder="Company Name"
+          placeholder={t("employerCompany.companyName")}
           value={companyName}
           onChange={(e) =>
             setCompanyName(
@@ -167,7 +126,7 @@ export default function CompanyProfilePage() {
 
         <input
           type="text"
-          placeholder="Industry"
+          placeholder={t("employerCompany.industry")}
           value={industry}
           onChange={(e) =>
             setIndustry(
@@ -179,7 +138,7 @@ export default function CompanyProfilePage() {
 
         <input
           type="text"
-          placeholder="Location"
+          placeholder={t("employerCompany.location")}
           value={location}
           onChange={(e) =>
             setLocation(
@@ -191,7 +150,7 @@ export default function CompanyProfilePage() {
 
         <input
           type="text"
-          placeholder="Website"
+          placeholder={t("employerCompany.website")}
           value={website}
           onChange={(e) =>
             setWebsite(
@@ -203,7 +162,7 @@ export default function CompanyProfilePage() {
 
         <input
           type="text"
-          placeholder="Company Size"
+          placeholder={t("employerCompany.size")}
           value={companySize}
           onChange={(e) =>
             setCompanySize(
@@ -214,7 +173,7 @@ export default function CompanyProfilePage() {
         />
 
         <textarea
-          placeholder="Company Description"
+          placeholder={t("employerCompany.description")}
           value={description}
           onChange={(e) =>
             setDescription(
@@ -225,17 +184,16 @@ export default function CompanyProfilePage() {
         />
 
         <button
-          onClick={saveCompany}
+          onClick={handleSaveCompany}
           disabled={loading}
           className="px-8 py-4 rounded-2xl bg-cyan-500 text-black font-bold disabled:opacity-50"
         >
           {loading
-            ? "Saving..."
-            : "Save Company"}
+            ? t("employerCompany.saving")
+            : t("employerCompany.save")}
         </button>
 
       </div>
-
     </div>
   );
 }

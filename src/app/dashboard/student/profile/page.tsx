@@ -2,16 +2,16 @@
 
 import { useState, useEffect } from "react";
 
-import Sidebar from "@/components/dashboard/Sidebar";
-
-import { auth } from "@/firebase/config";
+import Sidebar from "@/app/components/dashboard/Sidebar";
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  saveProfile,
   getProfile,
-} from "@/lib/profile";
+  saveProfile
+} from "@/lib/api";
 
 export default function ProfilePage() {
+  const { t } = useTranslations();
   const [loading, setLoading] = useState(false);
 
 const [editMode, setEditMode] =
@@ -35,44 +35,40 @@ const [editMode, setEditMode] =
   }, []);
 
   const loadProfile = async () => {
-    try {
-      const user = auth.currentUser;
+  try {
+    const data: any = await getProfile();
 
-      if (!user) return;
-
-      const data = await getProfile(user.uid);
-
-      if (data) {
-        setForm((prev) => ({
-          ...prev,
-          ...data,
-        }));
-      }
-    } catch (error) {
-      console.error(error);
+    if (data) {
+      setForm({
+        name: data.name || "",
+        university: data.university || "",
+        major: data.major || "",
+        course: data.course || "",
+        city: data.city || "",
+        phone: data.phone || "",
+        skills: Array.isArray(data.skills)
+          ? data.skills.join(", ")
+          : data.skills || "",
+        about: data.about || "",
+        github: data.github || "",
+        linkedin: data.linkedin || "",
+      });
     }
-  };
+  } catch (error) {
+    console.error(error);
+  }
+};
 
   const handleSave = async () => {
     try {
-      const user = auth.currentUser;
-
-      if (!user) {
-        alert("User not found");
-        return;
-      }
-
       setLoading(true);
 
-      await saveProfile(
-        user.uid,
-        form
-      );
+   await saveProfile(form);
 
-      alert("Profile saved successfully!");
+      alert(t("studentProfile.saveSuccess"));
     } catch (error) {
       console.error(error);
-      alert("Save error");
+      alert(t("studentProfile.saveError"));
     } finally {
       setLoading(false);
     }
@@ -86,11 +82,11 @@ const [editMode, setEditMode] =
       <div className="flex-1 p-10">
 
         <h1 className="text-5xl font-black">
-          My Profile
+          {t("studentProfile.title")}
         </h1>
 
         <p className="text-white/50 mt-2">
-          Manage your student profile
+          {t("studentProfile.subtitle")}
         </p>
 
 <div className="relative mt-10 rounded-3xl border border-cyan-500/20 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-blue-500/10 p-8">
@@ -126,15 +122,15 @@ const [editMode, setEditMode] =
     <div>
 
       <h2 className="text-4xl font-black">
-        {form.name || "Student"}
+        {form.name || t("studentProfile.student")}
       </h2>
 
       <p className="text-cyan-400">
-        {form.major || "Major"}
+        {form.major || t("studentProfile.major")}
       </p>
 
       <p className="text-white/50">
-        {form.university || "University"}
+        {form.university || t("studentProfile.university")}
       </p>
 
     </div>
@@ -158,8 +154,8 @@ const [editMode, setEditMode] =
     "
   >
     {editMode
-      ? "Close"
-      : "Edit Profile"}
+      ? t("studentProfile.close")
+      : t("studentProfile.editProfile")}
   </button>
 
 </div>
@@ -171,7 +167,7 @@ const [editMode, setEditMode] =
 <div className="grid md:grid-cols-3 gap-5 mt-8">
   <div className="rounded-3xl border border-white/10 p-6">
   <p className="text-white/50">
-    University
+    {t("studentProfile.university")}
   </p>
 
   <h3 className="text-xl font-bold mt-2">
@@ -181,7 +177,7 @@ const [editMode, setEditMode] =
 
 <div className="rounded-3xl border border-white/10 p-6">
   <p className="text-white/50">
-    Course
+    {t("studentProfile.course")}
   </p>
 
   <h3 className="text-xl font-bold mt-2">
@@ -191,7 +187,7 @@ const [editMode, setEditMode] =
 
 <div className="rounded-3xl border border-white/10 p-6">
   <p className="text-white/50">
-    City
+    {t("studentProfile.city")}
   </p>
 
   <h3 className="text-xl font-bold mt-2">
@@ -201,7 +197,7 @@ const [editMode, setEditMode] =
 
 <div className="rounded-3xl border border-white/10 p-6">
   <p className="text-white/50">
-    Phone
+    {t("studentProfile.phone")}
   </p>
 
   <h3 className="text-xl font-bold mt-2">
@@ -211,7 +207,7 @@ const [editMode, setEditMode] =
 
 <div className="rounded-3xl border border-white/10 p-6">
   <p className="text-white/50">
-    GitHub
+    {t("studentProfile.github")}
   </p>
 
   <h3 className="text-xl font-bold mt-2">
@@ -221,7 +217,7 @@ const [editMode, setEditMode] =
 
 <div className="rounded-3xl border border-white/10 p-6">
   <p className="text-white/50">
-    LinkedIn
+    {t("studentProfile.linkedin")}
   </p>
 
   <h3 className="text-xl font-bold mt-2">
@@ -232,7 +228,7 @@ const [editMode, setEditMode] =
 <div className="mt-8 rounded-3xl border border-white/10 p-6">
 
   <h3 className="text-2xl font-bold mb-4">
-    Skills
+    {t("studentProfile.skills")}
   </h3>
 
   <div className="flex flex-wrap gap-3">
@@ -262,7 +258,7 @@ const [editMode, setEditMode] =
 <div className="mt-8 rounded-3xl border border-white/10 p-6">
 
   <h3 className="text-2xl font-bold mb-4">
-    About Me
+    {t("studentProfile.aboutMe")}
   </h3>
 
   <p className="text-white/70 leading-8">
@@ -285,7 +281,7 @@ const [editMode, setEditMode] =
           name: e.target.value,
         })
       }
-      placeholder="Full Name"
+      placeholder={t("studentProfile.fullName")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -297,7 +293,7 @@ const [editMode, setEditMode] =
           university: e.target.value,
         })
       }
-      placeholder="University"
+      placeholder={t("studentProfile.universityLabel")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -309,7 +305,7 @@ const [editMode, setEditMode] =
           major: e.target.value,
         })
       }
-      placeholder="Major"
+      placeholder={t("studentProfile.major")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -321,7 +317,7 @@ const [editMode, setEditMode] =
           course: e.target.value,
         })
       }
-      placeholder="Course"
+      placeholder={t("studentProfile.course")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -333,7 +329,7 @@ const [editMode, setEditMode] =
           city: e.target.value,
         })
       }
-      placeholder="City"
+      placeholder={t("studentProfile.city")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -345,7 +341,7 @@ const [editMode, setEditMode] =
           phone: e.target.value,
         })
       }
-      placeholder="Phone"
+      placeholder={t("studentProfile.phone")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -357,7 +353,7 @@ const [editMode, setEditMode] =
           github: e.target.value,
         })
       }
-      placeholder="GitHub"
+      placeholder={t("studentProfile.github")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -369,7 +365,7 @@ const [editMode, setEditMode] =
           linkedin: e.target.value,
         })
       }
-      placeholder="LinkedIn"
+      placeholder={t("studentProfile.linkedin")}
       className="p-4 rounded-2xl bg-white/5 border border-white/10"
     />
 
@@ -383,7 +379,7 @@ const [editMode, setEditMode] =
         skills: e.target.value,
       })
     }
-    placeholder="React, Next.js, TypeScript"
+    placeholder={t("studentProfile.skillsPlaceholder")}
     rows={4}
     className="w-full mt-5 p-4 rounded-2xl bg-white/5 border border-white/10"
   />
@@ -396,7 +392,7 @@ const [editMode, setEditMode] =
         about: e.target.value,
       })
     }
-    placeholder="About Me"
+    placeholder={t("studentProfile.aboutPlaceholder")}
     rows={6}
     className="w-full mt-5 p-4 rounded-2xl bg-white/5 border border-white/10"
   />
@@ -418,7 +414,7 @@ const [editMode, setEditMode] =
     transition-all
     "
   >
-    {loading ? "Saving..." : "Save Profile"}
+    {loading ? t("studentProfile.saving") : t("studentProfile.saveProfile")}
   </button>
 
 </div>
@@ -427,5 +423,8 @@ const [editMode, setEditMode] =
       </div>
 
     </main>
+
+    
   );
+  
 }

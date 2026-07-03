@@ -2,33 +2,23 @@
 
 import { useState, useEffect } from "react";
 
-import Sidebar from "@/components/dashboard/Sidebar";
+import Sidebar from "@/app/components/dashboard/Sidebar";
 
-import { auth } from "@/firebase/config";
-import { db } from "@/firebase/firestore";
-
-import {
-  signOut,
-  EmailAuthProvider,
-  reauthenticateWithCredential,
-  updatePassword,
-  deleteUser,
-} from "firebase/auth";
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  collection,
-  getDocs,
-  query,
-  where,
-} from "firebase/firestore";
+  getMe,
+  setLanguageApi,
+  changePassword,
+  deleteAccount,
+} from "@/lib/api";
+
+import { logoutUser } from "@/lib/auth";
 
 export default function StudentSettingsPage() {
+  const { t } = useTranslations();
   const [language, setLanguage] =
-    useState("kz");
+  useState("kk");
 
   const [notifications, setNotifications] =
     useState({
@@ -47,130 +37,61 @@ const [newPassword, setNewPassword] =
 const [confirmPassword, setConfirmPassword] =
   useState("");
 
-  useEffect(() => {
-    const loadSettings = async () => {
-      try {
-        const user =
-          auth.currentUser;
+useEffect(() => {
+  const loadProfile = async () => {
+    try {
+      const user = await getMe();
 
-        if (!user) return;
-
-        const snap =
-          await getDoc(
-            doc(
-              db,
-              "users",
-              user.uid
-            )
-          );
-
-        if (!snap.exists()) return;
-
-        const data =
-          snap.data();
-
-        if (data.language)
-          setLanguage(
-            data.language
-          );
-
-      
-
-        if (
-          data.notifications
-        ) {
-          setNotifications(
-            data.notifications
-          );
-        }
-      } catch (error) {
-        console.error(
-          error
-        );
+      if (user.language) {
+        setLanguage(user.language);
       }
-    };
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-    loadSettings();
-  }, []);
+  loadProfile();
+}, []);
 
-  const saveLanguage =
-    async () => {
-      const user =
-        auth.currentUser;
+const saveLanguage = async () => {
+  try {
+    await setLanguageApi(language);
 
-      if (!user) return;
+    alert(t("studentSettings.languageSaved"));
+  } catch (error) {
+    console.error(error);
 
-      await updateDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        ),
-        {
-          language,
-        }
-      );
+    alert(t("studentSettings.languageFailed"));
+  }
+};
 
-      alert(
-        "Language Saved"
-      );
-    };
+  
 
-  const saveTheme =
-    async () => {
-      const user =
-        auth.currentUser;
+const saveNotifications = async () => {
+  try {
+    localStorage.setItem(
+      "qalajob-notifications",
+      JSON.stringify(notifications)
+    );
 
-      if (!user) return;
+    alert(t("studentSettings.notificationsSaved"));
+  } catch (error) {
+    console.error(error);
 
-    
+    alert(t("studentSettings.notificationsFailed"));
+  }
+};
 
-      alert(
-        "Theme Saved"
-      );
-    };
+const handleLogout = async () => {
+  await logoutUser();
 
-  const saveNotifications =
-    async () => {
-      const user =
-        auth.currentUser;
-
-      if (!user) return;
-
-      await updateDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        ),
-        {
-          notifications,
-        }
-      );
-
-      alert(
-        "Notifications Saved"
-      );
-    };
-
-  const handleLogout =
-    async () => {
-      await signOut(auth);
-
-      window.location.href =
-        "/";
-    };
+  window.location.href = "/";
+};
 
     const handleChangePassword =
   async () => {
 
     try {
-
-      const user =
-        auth.currentUser;
-
-      if (!user || !user.email)
-        return;
 
       if (
         newPassword !==
@@ -178,7 +99,7 @@ const [confirmPassword, setConfirmPassword] =
       ) {
 
         alert(
-          "Passwords do not match"
+          t("studentSettings.passwordMismatch")
         );
 
         return;
@@ -189,171 +110,71 @@ const [confirmPassword, setConfirmPassword] =
       ) {
 
         alert(
-          "Password must be at least 6 characters"
+          t("studentSettings.passwordTooShort")
         );
 
         return;
       }
 
-      const credential =
-        EmailAuthProvider.credential(
-          user.email,
-          currentPassword
-        );
+      await changePassword(
+  currentPassword,
+  newPassword
+);
 
-      await reauthenticateWithCredential(
-        user,
-        credential
-      );
+alert(
+  t("studentSettings.passwordChanged")
+);
 
-      await updatePassword(
-        user,
-        newPassword
-      );
-
-      alert(
-        "Password changed successfully"
-      );
-
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
+setCurrentPassword("");
+setNewPassword("");
+setConfirmPassword("");
 
     } catch (error) {
 
       console.error(error);
 
       alert(
-        "Failed to change password"
+        t("studentSettings.passwordFailed")
       );
 
     }
 
   };
 
-const handleDeleteAccount =
-  async () => {
+const handleDeleteAccount = async () => {
+  const confirmDelete = confirm(
+    t("studentSettings.deleteConfirm")
+  );
 
-    const confirmDelete =
-      confirm(
-        "Are you sure you want to permanently delete your account?"
-      );
+  if (!confirmDelete) {
+    return;
+  }
 
-    if (!confirmDelete)
-      return;
+  try {
+    await deleteAccount();
 
-    try {
+    await logoutUser();
 
-      const user =
-        auth.currentUser;
+    alert(
+      t("studentSettings.accountDeleted")
+    );
 
-      if (!user) return;
+    window.location.href = "/";
+  } catch (error) {
+    console.error(error);
 
-      // users document
-
-      await deleteDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        )
-      );
-
-      // applications
-
-      const applicationsQuery =
-        query(
-          collection(
-            db,
-            "applications"
-          ),
-          where(
-            "studentId",
-            "==",
-            user.uid
-          )
-        );
-
-      const applicationsSnap =
-        await getDocs(
-          applicationsQuery
-        );
-
-      for (const application of applicationsSnap.docs) {
-
-        await deleteDoc(
-          doc(
-            db,
-            "applications",
-            application.id
-          )
-        );
-
-      }
-
-      // saved jobs
-
-      const savedJobsQuery =
-        query(
-          collection(
-            db,
-            "savedJobs"
-          ),
-          where(
-            "studentId",
-            "==",
-            user.uid
-          )
-        );
-
-      const savedJobsSnap =
-        await getDocs(
-          savedJobsQuery
-        );
-
-      for (const savedJob of savedJobsSnap.docs) {
-
-        await deleteDoc(
-          doc(
-            db,
-            "savedJobs",
-            savedJob.id
-          )
-        );
-
-      }
-
-      // auth account
-
-      await deleteUser(
-        user
-      );
-
-      alert(
-        "Account deleted successfully"
-      );
-
-      window.location.href =
-        "/";
-
-    } catch (error) {
-
-      console.error(error);
-
-      alert(
-        "Failed to delete account"
-      );
-
-    }
-
-  };
+    alert(
+      t("studentSettings.accountDeleteFailed")
+    );
+  }
+};
   return (
     <main className="min-h-screen bg-[#030712] text-white flex">
       <Sidebar />
 
       <div className="flex-1 p-10">
         <h1 className="text-5xl font-black">
-          Settings
+          {t("studentSettings.title")}
         </h1>
 
         <div className="mt-10 space-y-6">
@@ -363,11 +184,11 @@ const handleDeleteAccount =
           <div className="rounded-3xl border border-white/10 p-6">
 
             <h3 className="font-bold text-xl">
-              🌍 Language
+              {t("studentSettings.language")}
             </h3>
 
             <p className="text-white/50 mt-1">
-              Choose your language
+              {t("studentSettings.languageDescription")}
             </p>
 
             <select
@@ -379,9 +200,9 @@ const handleDeleteAccount =
               }
               className="mt-5 w-full p-4 rounded-2xl bg-white/5 border border-white/10"
             >
-              <option value="kz">
-                🇰🇿 Қазақша
-              </option>
+              <option value="kk">
+  🇰🇿 Қазақша
+</option>
 
               <option value="ru">
                 🇷🇺 Русский
@@ -398,7 +219,7 @@ const handleDeleteAccount =
               }
               className="mt-4 px-6 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
             >
-              Save Language
+              {t("studentSettings.saveLanguage")}
             </button>
 
           </div>
@@ -408,7 +229,7 @@ const handleDeleteAccount =
           <div className="rounded-3xl border border-white/10 p-6">
 
             <h3 className="font-bold text-xl">
-              🔔 Notifications
+              {t("studentSettings.notifications")}
             </h3>
 
             <div className="mt-5 space-y-4">
@@ -427,7 +248,7 @@ const handleDeleteAccount =
                     })
                   }
                 />
-                New Vacancies
+                {t("studentSettings.vacancies")}
               </label>
 
               <label className="flex items-center gap-3">
@@ -444,7 +265,7 @@ const handleDeleteAccount =
                     })
                   }
                 />
-                Interview Invitations
+                {t("studentSettings.interviews")}
               </label>
 
               <label className="flex items-center gap-3">
@@ -461,7 +282,7 @@ const handleDeleteAccount =
                     })
                   }
                 />
-                Application Status Updates
+                {t("studentSettings.applicationUpdates")}
               </label>
 
               <label className="flex items-center gap-3">
@@ -478,7 +299,7 @@ const handleDeleteAccount =
                     })
                   }
                 />
-                AI Recommendations
+                {t("studentSettings.aiRecommendations")}
               </label>
 
             </div>
@@ -489,7 +310,7 @@ const handleDeleteAccount =
               }
               className="mt-5 px-6 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
             >
-              Save Notifications
+              {t("studentSettings.saveNotifications")}
             </button>
 
           </div>
@@ -500,11 +321,11 @@ const handleDeleteAccount =
           <div className="rounded-3xl border border-white/10 p-6">
 
             <h3 className="font-bold text-xl">
-              🔐 Security
+              {t("studentSettings.security")}
             </h3>
 
             <p className="text-white/50 mt-1">
-              Password settings
+              {t("studentSettings.passwordSettings")}
             </p>
 
             <input
@@ -515,7 +336,7 @@ const handleDeleteAccount =
       e.target.value
     )
   }
-  placeholder="Current Password"
+  placeholder={t("studentSettings.currentPassword")}
   className="mt-5 w-full p-4 rounded-2xl bg-white/5 border border-white/10"
 />
 
@@ -527,7 +348,7 @@ const handleDeleteAccount =
       e.target.value
     )
   }
-  placeholder="New Password"
+  placeholder={t("studentSettings.newPassword")}
   className="mt-4 w-full p-4 rounded-2xl bg-white/5 border border-white/10"
 />
 
@@ -539,7 +360,7 @@ const handleDeleteAccount =
       e.target.value
     )
   }
-  placeholder="Confirm Password"
+  placeholder={t("studentSettings.confirmPassword")}
   className="mt-4 w-full p-4 rounded-2xl bg-white/5 border border-white/10"
 />
 
@@ -549,7 +370,7 @@ const handleDeleteAccount =
   }
   className="mt-5 px-6 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
 >
-  Change Password
+  {t("studentSettings.changePassword")}
 </button>
 
           </div>
@@ -559,7 +380,7 @@ const handleDeleteAccount =
           <div className="rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
 
             <h3 className="font-bold text-xl text-red-400">
-              🚨 Account
+              {t("studentSettings.account")}
             </h3>
 
             <div className="mt-5 flex gap-4">
@@ -570,7 +391,7 @@ const handleDeleteAccount =
                 }
                 className="px-6 py-3 rounded-2xl bg-white/10"
               >
-                Logout
+                {t("studentSettings.logout")}
               </button>
 
               <button
@@ -579,7 +400,7 @@ const handleDeleteAccount =
   }
   className="px-6 py-3 rounded-2xl bg-red-600 font-bold"
 >
-  Delete Account
+  {t("studentSettings.deleteAccount")}
 </button>
 
             </div>

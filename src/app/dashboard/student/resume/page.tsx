@@ -1,89 +1,48 @@
 "use client";
 
-import { getResume, saveResume } from "@/lib/resume";
-
-
 import jsPDF from "jspdf";
-
 import { useEffect, useMemo, useState } from "react";
-
-import Sidebar from "@/components/dashboard/Sidebar";
-
-import { auth } from "@/firebase/config";
-
-
-import { db } from "@/firebase/firestore";
-
-import {
-  doc,
-  getDoc,
-  updateDoc,
-} from "firebase/firestore";
+import Sidebar from "@/app/components/dashboard/Sidebar";
+import { getAccessToken } from "@/lib/session";
+import { useTranslations } from "@/hooks/useTranslations";
+import { API_BASE } from "@/lib/api";
 
 export default function ResumePage() {
+  const { t } = useTranslations();
+
   const [resume, setResume] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const [resumeAiUsed, setResumeAiUsed] =
-  useState(0);
+  const [resumeAiUsed, setResumeAiUsed] = useState(0);
 
-const [subscription, setSubscription] =
-  useState("free");
-
-  const [resumeScore, setResumeScore] =
-  useState(0);
+  const [resumeScore, setResumeScore] = useState(0);
 
   useEffect(() => {
     const loadResumeData = async () => {
       try {
-        const user = auth.currentUser;
+        const token = getAccessToken();
 
-        if (!user) {
+        if (!token) {
           setLoading(false);
           return;
         }
 
-        const data = await getResume(user.uid);
+        const response = await fetch(
+          `${API_BASE}/resumes/me/`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
-        if (data?.resume) {
+        const data = await response.json();
 
-  setResume(
-    data.resume
-  );
-
-  calculateResumeScore(
-    data.resume
-  );
-
-}
-
-const userSnap =
-  await getDoc(
-    doc(
-      db,
-      "users",
-      user.uid
-    )
-  );
-
-if (userSnap.exists()) {
-
-  const userData =
-    userSnap.data();
-
-  setSubscription(
-    userData.subscription ||
-      "free"
-  );
-
-  setResumeAiUsed(
-    userData.resumeAiUsedToday ||
-      0
-  );
-
-}
-
+        if (data?.data?.content) {
+          setResume(data.data.content);
+          calculateResumeScore(data.data.content);
+        }
       } catch (error) {
         console.error(error);
       } finally {
@@ -92,219 +51,106 @@ if (userSnap.exists()) {
     };
 
     loadResumeData();
-    
   }, []);
 
-  
   const previewText = useMemo(() => {
     const trimmed = resume.trim();
     if (!trimmed) return "";
     return trimmed.length > 240 ? `${trimmed.slice(0, 240)}…` : trimmed;
   }, [resume]);
 
-const handleEnhanceResume =
-  async () => {
-
-    if (
-      subscription === "free" &&
-      resumeAiUsed >= 3
-    ) {
-
-      alert(
-        "Free plan allows only 3 Resume AI enhancements per day. Upgrade to Pro."
-      );
-
-      return;
-
-    }
-
+  const handleEnhanceResume = async () => {
     if (!resume.trim()) {
-
-      alert(
-        "Write resume first"
-      );
-
+      alert(t("resumePage.writeFirst"));
       return;
-
     }
 
     try {
+      const res = await fetch("/api/resume-enhance", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          content: resume,
+        }),
+      });
 
-      const res =
-        await fetch(
-          "/api/resume-enhance",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-            body: JSON.stringify({
-              resume,
-            }),
-          }
-        );
+      const data = await res.json();
 
-      const data =
-        await res.json();
-
-      if (
-        data.enhancedResume
-      ) {
-
-        setResume(
-          data.enhancedResume
-        );
-
-        const user =
-          auth.currentUser;
-
-        if (user) {
-
-          await updateDoc(
-            doc(
-              db,
-              "users",
-              user.uid
-            ),
-            {
-              resumeAiUsedToday:
-                resumeAiUsed + 1,
-            }
-          );
-
-          setResumeAiUsed(
-            resumeAiUsed + 1
-          );
-
-        }
-
+      if (data.enhancedResume) {
+        setResume(data.enhancedResume);
+        setResumeAiUsed((prev) => prev + 1);
       }
-
     } catch (error) {
-
       console.error(error);
-
-      alert(
-        "AI Enhance Error"
-      );
-
+      alert(t("resumePage.enhanceError"));
     }
-
   };
 
+  const calculateResumeScore = (text: string) => {
+    let score = 0;
 
-  const calculateResumeScore = (
-  text: string
-) => {
+    if (text.length > 200) score += 20;
+    if (text.length > 500) score += 20;
+    if (text.toLowerCase().includes("react")) score += 10;
+    if (text.toLowerCase().includes("typescript")) score += 10;
+    if (text.toLowerCase().includes("django")) score += 10;
+    if (text.toLowerCase().includes("project")) score += 10;
+    if (text.toLowerCase().includes("skill")) score += 10;
+    if (text.toLowerCase().includes("education")) score += 10;
 
-  let score = 0;
+    if (score > 100) score = 100;
 
-  if (text.length > 200)
-    score += 20;
-
-  if (text.length > 500)
-    score += 20;
-
-  if (
-    text
-      .toLowerCase()
-      .includes("react")
-  )
-    score += 10;
-
-  if (
-    text
-      .toLowerCase()
-      .includes("typescript")
-  )
-    score += 10;
-
-  if (
-    text
-      .toLowerCase()
-      .includes("firebase")
-  )
-    score += 10;
-
-  if (
-    text
-      .toLowerCase()
-      .includes("project")
-  )
-    score += 10;
-
-  if (
-    text
-      .toLowerCase()
-      .includes("skill")
-  )
-    score += 10;
-
-  if (
-    text
-      .toLowerCase()
-      .includes("education")
-  )
-    score += 10;
-
-  if (score > 100)
-    score = 100;
-
-  setResumeScore(score);
-
-};
+    setResumeScore(score);
+  };
 
   const handleDownloadPDF = () => {
+    if (!resume.trim()) {
+      alert(t("resumePage.empty"));
+      return;
+    }
 
-  if (!resume.trim()) {
-
-    alert(
-      "Resume is empty"
-    );
-
-    return;
-
-  }
-
-  const pdf =
-    new jsPDF();
-
-  const lines =
-    pdf.splitTextToSize(
-      resume,
-      180
-    );
-
-  pdf.setFontSize(12);
-
-  pdf.text(
-    lines,
-    15,
-    20
-  );
-
-  pdf.save(
-    "resume.pdf"
-  );
-
-};
+    const pdf = new jsPDF();
+    const lines = pdf.splitTextToSize(resume, 180);
+    pdf.setFontSize(12);
+    pdf.text(lines, 15, 20);
+    pdf.save("resume.pdf");
+  };
 
   const handleSave = async () => {
     try {
-      const user = auth.currentUser;
+      const token = getAccessToken();
 
-      if (!user) {
-        alert("User not found");
+      if (!token) {
+        alert(t("resumePage.loginFirst"));
         return;
       }
 
       setSaving(true);
-      await saveResume(user.uid, { resume });
-      alert("✅ Resume saved successfully 🚀");
+
+      const response = await fetch(
+        `${API_BASE}/resumes/me/`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            content: resume,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to save");
+      }
+
+      alert(t("resumePage.saveSuccess"));
     } catch (error) {
       console.error(error);
-      alert("❌ Save error occurred");
+      alert(t("resumePage.saveError"));
     } finally {
       setSaving(false);
     }
@@ -319,8 +165,8 @@ const handleEnhanceResume =
             <div className="flex items-center gap-4 animate-pulse">
               <div className="w-10 h-10 rounded-full border-4 border-cyan-500/40 border-t-transparent" />
               <div>
-                <p className="text-xl font-bold">Loading your resume…</p>
-                <p className="text-white/50 text-sm mt-1">Please wait</p>
+                <p className="text-xl font-bold">{t("resumePage.loading")}</p>
+                <p className="text-white/50 text-sm mt-1">{t("resumePage.loadingWait")}</p>
               </div>
             </div>
           </div>
@@ -338,11 +184,10 @@ const handleEnhanceResume =
           {/* Header */}
           <header className="mb-6 md:mb-8">
             <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-cyan-400 via-purple-400 to-blue-400 text-transparent bg-clip-text">
-              Resume Builder
+              {t("resumePage.title")}
             </h1>
             <p className="text-white/60 text-base md:text-lg max-w-2xl leading-relaxed mt-3">
-              Build a professional CV with AI-powered assistance. Write your experience
-              and save it instantly.
+              {t("resumePage.description")}
             </p>
           </header>
 
@@ -352,23 +197,21 @@ const handleEnhanceResume =
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <h3 className="text-xl font-bold text-white/95 flex items-center gap-2">
-                    <span>📊</span> Resume Score
+                    <span>📊</span> {t("resumePage.score")}
                   </h3>
                   <div className="mt-4 flex items-end gap-3">
                     <span className="text-5xl font-black text-cyan-400 tracking-tight">
-  {resumeScore}%
-</span>
+                      {resumeScore}%
+                    </span>
                     <p className="text-white/55 pb-1">
-
-  {resumeScore < 30
-    ? "Weak profile"
-    : resumeScore < 60
-    ? "Average profile"
-    : resumeScore < 80
-    ? "Good profile"
-    : "Strong profile"}
-
-</p>
+                      {resumeScore < 30
+                        ? t("resumePage.scoreWeak")
+                        : resumeScore < 60
+                          ? t("resumePage.scoreAverage")
+                          : resumeScore < 80
+                            ? t("resumePage.scoreGood")
+                            : t("resumePage.scoreStrong")}
+                    </p>
                   </div>
                 </div>
                 <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
@@ -379,36 +222,36 @@ const handleEnhanceResume =
 
             <div className="rounded-3xl border border-purple-500/20 bg-gradient-to-br from-purple-500/10 via-pink-500/10 to-blue-500/10 p-6">
               <h3 className="text-xl font-bold text-white/95 flex items-center gap-2">
-                <span>🤖</span> AI Suggestions
+                <span>🤖</span> {t("resumePage.aiSuggestions")}
               </h3>
               <ul className="mt-4 space-y-2 text-sm text-white/70">
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-0.5">✓</span>
-                  Add projects to showcase your work
+                  {t("resumePage.tipAddMore")}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-0.5">✓</span>
-                  List achievements with metrics
+                  {t("resumePage.tipGoodStart")}
                 </li>
                 <li className="flex items-start gap-2">
                   <span className="text-green-400 mt-0.5">✓</span>
-                  Add relevant certificates
+                  {t("resumePage.tipLooksStrong")}
                 </li>
               </ul>
             </div>
 
             <div className="rounded-3xl border border-blue-500/20 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-purple-500/10 p-6">
               <h3 className="text-xl font-bold text-white/95 flex items-center gap-2">
-                <span>👁️</span> Live Preview
+                <span>👁️</span> {t("resumePage.livePreview")}
               </h3>
               <div className="mt-4 h-56 md:h-48 rounded-2xl bg-gradient-to-br from-gray-800/60 to-black/20 border border-blue-500/10 relative overflow-hidden">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.18),transparent_45%)]" />
                 <div className="relative p-4">
                   <p className="text-white/40 text-xs font-medium tracking-wider uppercase">
-                    Preview Mode
+                    {t("resumePage.previewMode")}
                   </p>
                   <div className="mt-3 text-sm leading-relaxed text-white/80 whitespace-pre-wrap">
-                    {previewText ? previewText : "Start typing to see your preview here"}
+                    {previewText ? previewText : t("resumePage.previewEmpty")}
                   </div>
                 </div>
               </div>
@@ -420,32 +263,31 @@ const handleEnhanceResume =
             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-5 mb-5">
               <div className="max-w-xl">
                 <h2 className="text-3xl font-black bg-gradient-to-r from-cyan-400 via-purple-400 to-blue-400 text-transparent bg-clip-text flex items-center gap-3">
-                  🚀 AI Resume Builder
+                  🚀 {t("resumePage.aiBuilder")}
                 </h2>
                 <p className="text-white/60 mt-2 leading-relaxed">
-                  Describe yourself, skills, projects, and experience. Save your resume when
-                  you’re ready.
+                  {t("resumePage.aiBuilderDesc")}
                 </p>
               </div>
 
               <button
-  type="button"
-  onClick={handleEnhanceResume}
-  className="
-    px-6
-    py-3
-    rounded-2xl
-    bg-gradient-to-r
-    from-cyan-500
-    via-purple-500
-    to-blue-500
-    font-bold
-    hover:scale-105
-    transition-all
-  "
->
-  <span>✨</span> AI Enhance Resume
-</button>
+                type="button"
+                onClick={handleEnhanceResume}
+                className="
+                  px-6
+                  py-3
+                  rounded-2xl
+                  bg-gradient-to-r
+                  from-cyan-500
+                  via-purple-500
+                  to-blue-500
+                  font-bold
+                  hover:scale-105
+                  transition-all
+                "
+              >
+                <span>✨</span> {t("resumePage.aiEnhance")}
+              </button>
             </div>
 
             {/* Editor */}
@@ -454,27 +296,20 @@ const handleEnhanceResume =
                 <textarea
                   value={resume}
                   onChange={(e) => {
-
-  setResume(
-    e.target.value
-  );
-
-  calculateResumeScore(
-    e.target.value
-  );
-
-}}
-                  placeholder="Describe yourself, skills, projects, experience... Be specific and detailed for better results."
+                    setResume(e.target.value);
+                    calculateResumeScore(e.target.value);
+                  }}
+                  placeholder={t("resumePage.placeholder")}
                   className="w-full h-[420px] md:h-[460px] rounded-3xl border border-white/10 bg-black/30 p-5 md:p-6 text-lg leading-relaxed outline-none focus:border-cyan-500 transition-all duration-300 resize-none placeholder:text-white/30"
                 />
 
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mt-4">
                   {[
-                    "Education",
-                    "Skills",
-                    "Projects",
-                    "Experience",
+                    t("resumePage.sectionEducation"),
+                    t("resumePage.sectionSkills"),
+                    t("resumePage.sectionProjects"),
+                    t("resumePage.sectionExperience"),
                   ].map((tag) => (
                     <span
                       key={tag}
@@ -489,71 +324,69 @@ const handleEnhanceResume =
               <div className="lg:col-span-2">
                 <div className="rounded-3xl border border-white/10 bg-black/20 p-5 md:p-6">
                   <p className="text-sm font-bold text-white/90 flex items-center gap-2">
-                    <span className="text-cyan-400">⚡</span> Quick tips
+                    <span className="text-cyan-400">⚡</span> {t("resumePage.quickTips")}
                   </p>
                   <ul className="mt-3 space-y-3 text-sm text-white/65">
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">✓</span>
-                      Use numbers (impact, results, growth).
+                      {t("resumePage.tipAddMore")}
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">✓</span>
-                      Keep each role achievement-focused.
+                      {t("resumePage.tipGoodStart")}
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">✓</span>
-                      Match keywords from the vacancy.
+                      {t("resumePage.tipLooksStrong")}
                     </li>
                   </ul>
 
                   <div className="mt-5 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-purple-500/10 to-blue-500/10 border border-white/10 p-4">
                     <p className="text-xs font-semibold text-white/60 uppercase tracking-wider">
-                      Character count
+                      {t("resumePage.characterCount")}
                     </p>
                     <div className="mt-2 flex items-end justify-between gap-4">
                       <div className="text-3xl font-black text-cyan-300">
                         {resume.trim().length}
                       </div>
 
- <p className="text-xs text-white/50 mt-3">
-  Resume AI Used:
-  {resumeAiUsed}/3
-</p>
+                      <p className="text-xs text-white/50 mt-3">
+                        {t("resumePage.resumeAiUsed")}: {resumeAiUsed}/3
+                      </p>
 
                       <div className="text-sm text-white/60">
                         {resume.trim().length < 50
-                          ? "Add more details"
+                          ? t("resumePage.tipAddMore")
                           : resume.trim().length < 250
-                            ? "Good start"
-                            : "Looks strong"}
+                            ? t("resumePage.tipGoodStart")
+                            : t("resumePage.tipLooksStrong")}
                       </div>
                     </div>
                   </div>
 
                   {/* Centered Save */}
                   <div className="mt-6 flex flex-col gap-4 items-center">
-
-<button
-  type="button"
-  onClick={handleDownloadPDF}
-  className="
-    w-full
-    max-w-[320px]
-    mb-4
-    px-10
-    py-4
-    rounded-2xl
-    font-black
-    text-lg
-    bg-white/10
-    border
-    border-white/10
-    hover:bg-white/15
-    transition-all
-  "
->
-  📄 Download PDF
-</button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadPDF}
+                      className="
+                        w-full
+                        max-w-[320px]
+                        mb-4
+                        px-10
+                        py-4
+                        rounded-2xl
+                        font-black
+                        text-lg
+                        bg-white/10
+                        border
+                        border-white/10
+                        hover:bg-white/15
+                        transition-all
+                      "
+                    >
+                      📄 {t("resumePage.downloadPdf")}
+                    </button>
 
                     <button
                       type="button"
@@ -567,7 +400,7 @@ const handleEnhanceResume =
                             : "bg-gradient-to-r from-cyan-500 via-purple-500 to-blue-500 shadow-lg hover:shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98]"
                       }`}
                     >
-                      {saving ? "🔄 Saving…" : "💾 Save Resume"}
+                      {saving ? t("resumePage.saving") : t("resumePage.save")}
                     </button>
                   </div>
                 </div>

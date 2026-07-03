@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchStudentApplications } from "@/lib/vacancies";
+import { useTranslations } from "@/hooks/useTranslations";
 
-import { auth } from "@/firebase/config";
-import { getApplicationsByStudent } from "@/lib/applications";
-
-import Sidebar from "@/components/dashboard/Sidebar";
+import Sidebar from "@/app/components/dashboard/Sidebar";
 
 export default function ApplicationsPage() {
   const [applications, setApplications] =
@@ -14,18 +13,13 @@ export default function ApplicationsPage() {
   const [loading, setLoading] =
     useState(true);
 
+  const { t } = useTranslations();
+
   useEffect(() => {
     const loadApplications = async () => {
       try {
-        const currentUser =
-          auth.currentUser;
-
-        if (!currentUser) return;
-
         const data =
-          await getApplicationsByStudent(
-            currentUser.uid
-          );
+  await fetchStudentApplications();
 
         setApplications(data);
       } catch (error) {
@@ -60,11 +54,11 @@ export default function ApplicationsPage() {
       <div className="flex-1 p-10">
 
         <h1 className="text-5xl font-black">
-          My Applications
+          {t("studentApplications.title")}
         </h1>
 
         <p className="mt-2 text-white/50">
-          Track all your applications
+          {t("studentApplications.subtitle")}
         </p>
 
         {/* STATS */}
@@ -73,7 +67,7 @@ export default function ApplicationsPage() {
 
           <div className="rounded-3xl border border-white/10 bg-white/[0.02] p-6">
             <p className="text-white/50">
-              Total Applications
+              {t("studentApplications.totalApplications")}
             </p>
 
             <h2 className="text-4xl font-black mt-2">
@@ -83,7 +77,7 @@ export default function ApplicationsPage() {
 
           <div className="rounded-3xl border border-green-500/20 bg-green-500/5 p-6">
             <p className="text-green-400">
-              Approved
+              {t("studentApplications.approved")}
             </p>
 
             <h2 className="text-4xl font-black mt-2">
@@ -93,7 +87,7 @@ export default function ApplicationsPage() {
 
           <div className="rounded-3xl border border-yellow-500/20 bg-yellow-500/5 p-6">
             <p className="text-yellow-400">
-              Pending
+              {t("studentApplications.pending")}
             </p>
 
             <h2 className="text-4xl font-black mt-2">
@@ -103,7 +97,7 @@ export default function ApplicationsPage() {
 
           <div className="rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
             <p className="text-red-400">
-              Rejected
+              {t("studentApplications.rejected")}
             </p>
 
             <h2 className="text-4xl font-black mt-2">
@@ -115,11 +109,11 @@ export default function ApplicationsPage() {
 
         {loading ? (
           <div className="mt-10">
-            Loading...
+            {t("studentApplications.loading")}
           </div>
         ) : applications.length === 0 ? (
           <div className="mt-10 text-white/50">
-            No applications found
+            {t("studentApplications.noApplications")}
           </div>
         ) : (
           <div className="mt-10 space-y-5">
@@ -143,14 +137,13 @@ export default function ApplicationsPage() {
                     </p>
 
                     <p className="text-white/40 mt-2">
-                      Applied:
-                      {" "}
+                      {t("studentApplications.applied")}{" "}
                       {app.createdAt?.seconds
                         ? new Date(
                             app.createdAt.seconds *
                               1000
                           ).toLocaleDateString()
-                        : "Unknown"}
+                        : t("studentApplications.unknown")}
                     </p>
 
                   </div>
@@ -168,11 +161,11 @@ export default function ApplicationsPage() {
                   >
                     {app.status ===
                     "accepted"
-                      ? "✅ Approved"
+                      ? t("studentApplications.statusApproved")
                       : app.status ===
                         "rejected"
-                      ? "❌ Rejected"
-                      : "⏳ Pending"}
+                      ? t("studentApplications.statusRejected")
+                      : t("studentApplications.statusPending")}
                   </span>
 
                 </div>

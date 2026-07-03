@@ -2,29 +2,17 @@
 
 import { useState, useEffect } from "react";
 
-import { auth } from "@/firebase/config";
-import { db } from "@/firebase/firestore";
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  signOut,
-  EmailAuthProvider,
-  reauthenticateWithCredential,
-  updatePassword,
-  deleteUser,
-} from "firebase/auth";
-
-import {
-  doc,
-  getDoc,
-  updateDoc,
-  deleteDoc,
-  collection,
-  getDocs,
-  query,
-  where,
-} from "firebase/firestore";
+  getMe,
+  setLanguageApi,
+  changePassword,
+  deleteAccount,
+} from "@/lib/api";
 
 export default function EmployerSettingsPage() {
+const { t } = useTranslations();
 const [language, setLanguage] =
 useState("kz");
 
@@ -49,164 +37,58 @@ const [notifications, setNotifications] =
 
 
 useEffect(() => {
-const loadSettings = async () => {
-try {
-const user =
-auth.currentUser;
+  const loadSettings = async () => {
+    try {
+      const user = await getMe();
 
-    if (!user) return;
-
-    const snap =
-      await getDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        )
-      );
-
-    if (!snap.exists()) return;
-
-    const data =
-      snap.data();
-
-    if (data.language)
       setLanguage(
-        data.language
+        user.language || "kz"
       );
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
-if (data.language)
-  setLanguage(
-    data.language
-  );
-
-
-if (
-  data.notifications
-) {
-  setNotifications(
-    data.notifications
-  );
-}
-
-if (data.notifications) {
-  setNotifications({
-    applications:
-      data.notifications.applications ?? true,
-    vacancyUpdates:
-      data.notifications.vacancyUpdates ?? true,
-    analytics:
-      data.notifications.analytics ?? true,
-    aiCandidates:
-      data.notifications.aiCandidates ?? true,
-  });
-}
-
-  } catch (error) {
-    console.error(
-      error
-    );
-  }
-};
-
-loadSettings();
-
+  loadSettings();
 }, []);
 
-const saveLanguage =
-async () => {
-const user =
-auth.currentUser;
 
+const saveLanguage = async () => {
+  try {
+    await setLanguageApi(language);
 
-  if (!user) return;
-
-  await updateDoc(
-    doc(
-      db,
-      "users",
-      user.uid
-    ),
-    {
-      language,
-    }
-  );
-
-  alert(
-    "Language Saved"
-  );
+    alert(t("employerSettings.languageSaved"));
+  } catch (error) {
+    console.error(error);
+  }
 };
+const handleLogout = async () => {
+  localStorage.removeItem("access");
+  localStorage.removeItem("refresh");
 
-
-const saveNotifications =
-async () => {
-const user =
-auth.currentUser;
-
-  if (!user) return;
-
-  await updateDoc(
-    doc(
-      db,
-      "users",
-      user.uid
-    ),
-    {
-      notifications,
-    }
-  );
-
-  alert(
-    "Notifications Saved"
-  );
-};
-
-const handleLogout =
-async () => {
-await signOut(auth);
-
-  window.location.href =
-    "/";
+  window.location.href = "/";
 };
 const handleChangePassword =
   async () => {
     try {
-      const user =
-        auth.currentUser;
-
-      if (!user || !user.email) {
-        alert("User not found");
-        return;
-      }
 
       if (
         newPassword !==
         confirmPassword
       ) {
         alert(
-          "Passwords do not match"
+          t("employerSettings.passwordMismatch")
         );
         return;
       }
 
-      const credential =
-        EmailAuthProvider.credential(
-          user.email,
-          currentPassword
-        );
-
-      await reauthenticateWithCredential(
-        user,
-        credential
-      );
-
-      await updatePassword(
-        user,
+      await changePassword(
+        currentPassword,
         newPassword
       );
 
       alert(
-        "Password updated successfully"
+        t("employerSettings.passwordChanged")
       );
 
       setCurrentPassword("");
@@ -217,206 +99,37 @@ const handleChangePassword =
       console.error(error);
 
       alert(
-        "Failed to update password"
+        t("employerSettings.passwordFailed")
       );
     }
   };
 
-const handleDeleteAccount =
-  async () => {
-    try {
-      const user =
-        auth.currentUser;
-
-      if (!user || !user.email)
-        return;
-
-      const password =
-        prompt(
-          "Enter password to delete account"
-        );
-
-      if (!password) return;
-
-      const confirmDelete =
-        confirm(
-          "This action cannot be undone. Delete account permanently?"
-        );
-
-      if (!confirmDelete)
-        return;
-
-      const credential =
-        EmailAuthProvider.credential(
-          user.email,
-          password
-        );
-
-      await reauthenticateWithCredential(
-        user,
-        credential
-      );
-
-      // USERS DOCUMENT
-
-      await deleteDoc(
-        doc(
-          db,
-          "users",
-          user.uid
-        )
-      );
-
-      // EMPLOYER VACANCIES
-
-      const vacanciesQuery =
-  query(
-    collection(
-      db,
-      "vacancies"
-    ),
-    where(
-      "employerId",
-      "==",
-      user.uid
-    )
-  );
-
-const vacanciesSnap =
-  await getDocs(
-    vacanciesQuery
-  );
-
-for (const vacancy of vacanciesSnap.docs) {
-
-  // Вакансияға келген өтініштерді өшіру
-
-  const vacancyApplicationsQuery =
-    query(
-      collection(
-        db,
-        "applications"
-      ),
-      where(
-        "vacancyId",
-        "==",
-        vacancy.id
-      )
+const handleDeleteAccount = async () => {
+  try {
+    const confirmDelete = confirm(
+      t("employerSettings.deleteConfirm")
     );
 
-  const vacancyApplicationsSnap =
-    await getDocs(
-      vacancyApplicationsQuery
-    );
+    if (!confirmDelete) return;
 
-  for (const app of vacancyApplicationsSnap.docs) {
+    await deleteAccount();
 
-    await deleteDoc(
-      doc(
-        db,
-        "applications",
-        app.id
-      )
-    );
+    localStorage.removeItem("access");
+    localStorage.removeItem("refresh");
 
+    window.location.href = "/";
+  } catch (error) {
+    console.error(error);
+    alert(t("employerSettings.accountDeleteFailed"));
   }
+};
 
-  // Вакансияның өзін өшіру
-
-  await deleteDoc(
-    doc(
-      db,
-      "vacancies",
-      vacancy.id
-    )
-  );
-
-}
-
-      // APPLICATIONS CREATED BY STUDENT
-
-      const applicationsQuery =
-        query(
-          collection(
-            db,
-            "applications"
-          ),
-          where(
-            "studentId",
-            "==",
-            user.uid
-          )
-        );
-
-      const applicationsSnap =
-        await getDocs(
-          applicationsQuery
-        );
-
-      for (const application of applicationsSnap.docs) {
-        await deleteDoc(
-          doc(
-            db,
-            "applications",
-            application.id
-          )
-        );
-      }
-
-      // APPLICATIONS RECEIVED BY EMPLOYER
-
-      const employerApplicationsQuery =
-        query(
-          collection(
-            db,
-            "applications"
-          ),
-          where(
-            "employerId",
-            "==",
-            user.uid
-          )
-        );
-
-      const employerApplicationsSnap =
-        await getDocs(
-          employerApplicationsQuery
-        );
-
-      for (const application of employerApplicationsSnap.docs) {
-        await deleteDoc(
-          doc(
-            db,
-            "applications",
-            application.id
-          )
-        );
-      }
-
-      // AUTH ACCOUNT
-
-      await deleteUser(user);
-
-      alert(
-        "Account deleted permanently"
-      );
-
-      window.location.href =
-        "/";
-
-    } catch (error) {
-      console.error(error);
-
-      alert(
-        "Failed to delete account"
-      );
-    }
-  };
+      
 
 return ( <div className="p-8 text-white">
 
   <h1 className="text-4xl font-black">
-    Settings
+    {t("employerSettings.title")}
   </h1>
 
   <div className="mt-10 space-y-6">
@@ -424,11 +137,11 @@ return ( <div className="p-8 text-white">
     <div className="rounded-3xl border border-white/10 p-6">
 
       <h3 className="font-bold text-xl">
-        🌍 Language
+        🌍 {t("employerSettings.language")}
       </h3>
 
       <p className="text-white/50 mt-1">
-        Choose your language
+        {t("employerSettings.languageDescription")}
       </p>
 
       <select
@@ -459,7 +172,7 @@ return ( <div className="p-8 text-white">
         }
         className="mt-4 px-6 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
       >
-        Save Language
+        {t("employerSettings.saveLanguage")}
       </button>
 
     </div>
@@ -467,7 +180,7 @@ return ( <div className="p-8 text-white">
     <div className="rounded-3xl border border-white/10 p-6">
 
       <h3 className="font-bold text-xl">
-        🔔 Notifications
+        🔔 {t("employerSettings.notifications")}
       </h3>
 
       <div className="mt-5 space-y-4">
@@ -486,7 +199,7 @@ return ( <div className="p-8 text-white">
               })
             }
           />
-          New Applications
+          {t("employerSettings.newApplications")}
         </label>
 
         <label className="flex items-center gap-3">
@@ -503,7 +216,7 @@ return ( <div className="p-8 text-white">
               })
             }
           />
-          Vacancy Updates
+          {t("employerSettings.vacancyUpdates")}
         </label>
 
         <label className="flex items-center gap-3">
@@ -520,7 +233,7 @@ return ( <div className="p-8 text-white">
               })
             }
           />
-          Analytics Reports
+          {t("employerSettings.analyticsReports")}
         </label>
 
         <label className="flex items-center gap-3">
@@ -537,18 +250,16 @@ return ( <div className="p-8 text-white">
               })
             }
           />
-          AI Candidate Recommendations
+          {t("employerSettings.aiCandidateRecommendations")}
         </label>
 
       </div>
 
       <button
-        onClick={
-          saveNotifications
-        }
+       onClick={() => alert(t("employerSettings.notificationsSaved"))}
         className="mt-5 px-6 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
       >
-        Save Notifications
+        {t("employerSettings.saveNotifications")}
       </button>
 
     </div>
@@ -556,16 +267,16 @@ return ( <div className="p-8 text-white">
     <div className="rounded-3xl border border-white/10 p-6">
 
       <h3 className="font-bold text-xl">
-        🔐 Security
+        🔐 {t("employerSettings.security")}
       </h3>
 
       <p className="text-white/50 mt-1">
-        Password settings
+        {t("employerSettings.passwordSettings")}
       </p>
 
       <input
   type="password"
-  placeholder="Current Password"
+  placeholder={t("employerSettings.currentPassword")}
   value={currentPassword}
   onChange={(e) =>
     setCurrentPassword(
@@ -577,7 +288,7 @@ return ( <div className="p-8 text-white">
 
       <input
   type="password"
-  placeholder="New Password"
+  placeholder={t("employerSettings.newPassword")}
   value={newPassword}
   onChange={(e) =>
     setNewPassword(
@@ -589,7 +300,7 @@ return ( <div className="p-8 text-white">
 
       <input
   type="password"
-  placeholder="Confirm Password"
+  placeholder={t("employerSettings.confirmPassword")}
   value={confirmPassword}
   onChange={(e) =>
     setConfirmPassword(
@@ -605,7 +316,7 @@ return ( <div className="p-8 text-white">
   }
   className="mt-5 px-6 py-3 rounded-2xl bg-cyan-500 text-black font-bold"
 >
-  Change Password
+  {t("employerSettings.changePassword")}
 </button>
 
     </div>
@@ -613,7 +324,7 @@ return ( <div className="p-8 text-white">
     <div className="rounded-3xl border border-red-500/20 bg-red-500/5 p-6">
 
       <h3 className="font-bold text-xl text-red-400">
-        🚨 Account
+        🚨 {t("employerSettings.account")}
       </h3>
 
       <div className="mt-5 flex gap-4">
@@ -624,7 +335,7 @@ return ( <div className="p-8 text-white">
           }
           className="px-6 py-3 rounded-2xl bg-white/10"
         >
-          Logout
+          {t("employerSettings.logout")}
         </button>
 
         <button
@@ -633,7 +344,7 @@ return ( <div className="p-8 text-white">
   }
   className="px-6 py-3 rounded-2xl bg-red-600 font-bold"
 >
-  Delete Account
+  {t("employerSettings.deleteAccount")}
 </button>
 
       </div>

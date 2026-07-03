@@ -1,236 +1,135 @@
 import {
-  addDoc,
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  where,
-  writeBatch,
-} from "firebase/firestore";
+  fetchEmployerApplications,
+  fetchEmployerVacancies,
+  changeApplicationStatus,
+  createVacancyApi,
+  updateVacancyApi,
+  deleteVacancyApi,
+} from "@/lib/vacancies";
 
-import { db } from "@/firebase/firestore";
-import type {
-  ApplicationStatus,
-  CompanyProfile,
-  EmployerApplication,
-  EmployerUser,
-  EmployerVacancy,
-} from "@/types/employer";
+import {
+  getCompany,
+  saveCompany,
+  getMe,
+  subscribe,
+} from "@/lib/api";
 
-export const getEmployerUser = async (uid: string) => {
-  const snap = await getDoc(doc(db, "users", uid));
+export async function getEmployerVacancies() {
+  const vacancies =
+    await fetchEmployerVacancies();
 
-  if (!snap.exists()) {
-    return null;
-  }
+  return vacancies.map((item: any) => ({
+    id: String(item.id),
+    employerId: String(item.employer_id),
+    title: item.title,
+    company: item.company_name,
+    salary: item.salary,
+    city: item.city,
+    location: item.location,
+    phone: item.phone,
+    type: item.job_type,
+    description: item.description,
+    createdAt: item.created_at,
+  }));
+}
 
-  return snap.data() as EmployerUser;
-};
+export async function getEmployerApplications() {
+  const applications =
+    await fetchEmployerApplications();
 
-export const saveEmployerUser = async (
-  uid: string,
-  data: Partial<EmployerUser>
-) => {
-  await setDoc(
-    doc(db, "users", uid),
-    {
-      ...data,
-      uid,
-      role: "employer",
-    },
-    { merge: true }
-  );
-};
-
-export const getCompanyForEmployer = async (uid: string) => {
-  const snap = await getDoc(doc(db, "companies", uid));
-
-  if (!snap.exists()) {
-    return null;
-  }
-
-  return snap.data() as CompanyProfile;
-};
-
-export const saveCompanyForEmployer = async (
-  uid: string,
-  data: Partial<CompanyProfile>
-) => {
-  await setDoc(
-    doc(db, "companies", uid),
-    {
-      ...data,
-      ownerId: uid,
-    },
-    { merge: true }
-  );
-};
-
-export const createEmployerVacancy = async (
-  employerId: string,
-  vacancy: Omit<EmployerVacancy, "id" | "employerId" | "createdAt">
-) => {
-  return addDoc(collection(db, "vacancies"), {
-    ...vacancy,
-    employerId,
-    createdAt: serverTimestamp(),
-  });
-};
-
-export const getEmployerVacancies = async (employerId: string) => {
-  const q = query(
-    collection(db, "vacancies"),
-    where("employerId", "==", employerId)
-  );
-
-  const snap = await getDocs(q);
-
-  return snap.docs
-    .map((item) => ({
-      id: item.id,
-      ...item.data(),
-    }))
-    .sort((a: any, b: any) => {
-      const left = a.createdAt?.toMillis?.() || 0;
-      const right = b.createdAt?.toMillis?.() || 0;
-      return right - left;
-    }) as EmployerVacancy[];
-};
-
-export const updateEmployerVacancy = async (
-  employerId: string,
-  vacancyId: string,
-  data: Partial<EmployerVacancy>
-) => {
-  const vacancyRef = doc(db, "vacancies", vacancyId);
-  const snap = await getDoc(vacancyRef);
-
-  if (!snap.exists() || snap.data().employerId !== employerId) {
-    throw new Error("VACANCY_ACCESS_DENIED");
-  }
-
-  await updateDoc(vacancyRef, data);
-};
-
-export const deleteEmployerVacancy = async (
-  employerId: string,
-  vacancyId: string
-) => {
-  const vacancyRef = doc(db, "vacancies", vacancyId);
-  const snap = await getDoc(vacancyRef);
-
-  if (!snap.exists() || snap.data().employerId !== employerId) {
-    throw new Error("VACANCY_ACCESS_DENIED");
-  }
-
-  await deleteDoc(vacancyRef);
-};
-
-export const getEmployerApplications = async (employerId: string) => {
-  const q = query(
-    collection(db, "applications"),
-    where("employerId", "==", employerId)
-  );
-
-  const snap = await getDocs(q);
-
-  const applications = await Promise.all(
-    snap.docs.map(async (item) => {
-      const data = item.data() as EmployerApplication;
-
-      const [userSnap, profileSnap, vacancySnap] = await Promise.all([
-        data.studentId ? getDoc(doc(db, "users", data.studentId)) : null,
-        data.studentId ? getDoc(doc(db, "profiles", data.studentId)) : null,
-        data.vacancyId ? getDoc(doc(db, "vacancies", data.vacancyId)) : null,
-      ]);
-
-      const student = userSnap?.exists() ? userSnap.data() : null;
-      const profile = profileSnap?.exists() ? profileSnap.data() : null;
-      const vacancy = vacancySnap?.exists() ? vacancySnap.data() : null;
-
-      return {
-        id: item.id,
-        ...data,
-        status: data.status || "pending",
-        studentName: student?.name || profile?.name || "Unknown student",
-        studentEmail: student?.email || null,
-        university: profile?.university || "Not specified",
-        resume: profile?.resume || "",
-        vacancyTitle: data.vacancyTitle || vacancy?.title || "Vacancy",
-      } as EmployerApplication;
+  return applications.map(
+    (item: any) => ({
+      id: String(item.id),
+      vacancyId: item.vacancy_id,
+      employerId: item.employer_id,
+      studentEmail:
+        item.candidate_email,
+      studentName:
+        item.candidate_email,
+      vacancyTitle:
+        `Vacancy #${item.vacancy_id}`,
+      status: item.status,
     })
   );
+}
 
-  return applications.sort((a, b) => {
-    const left = (a.createdAt as any)?.toMillis?.() || 0;
-    const right = (b.createdAt as any)?.toMillis?.() || 0;
-    return right - left;
-  });
-};
-
-export const updateEmployerApplicationStatus = async (
-  employerId: string,
+export async function updateEmployerApplicationStatus(
   applicationId: string,
-  status: ApplicationStatus
-) => {
-  const applicationRef = doc(db, "applications", applicationId);
-  const snap = await getDoc(applicationRef);
+  status: string
+) {
+  return changeApplicationStatus(
+    Number(applicationId),
+    status
+  );
+}
 
-  if (!snap.exists() || snap.data().employerId !== employerId) {
-    throw new Error("APPLICATION_ACCESS_DENIED");
-  }
+export async function createEmployerVacancy(
+  vacancy: any
+) {
+  return createVacancyApi({
+    title: vacancy.title,
+    company_name:
+      vacancy.company,
+    salary: vacancy.salary,
+    city: vacancy.city,
+    location:
+      vacancy.location,
+    phone: vacancy.phone,
+    job_type: vacancy.type,
+    description:
+      vacancy.description,
+  });
+}
 
-  await updateDoc(applicationRef, { status });
-};
+export async function updateEmployerVacancy(
+  vacancyId: string,
+  vacancy: any
+) {
+  return updateVacancyApi(
+    vacancyId,
+    {
+      title: vacancy.title,
+      company_name:
+        vacancy.company,
+      salary: vacancy.salary,
+      city: vacancy.city,
+      location:
+        vacancy.location,
+      phone: vacancy.phone,
+      job_type: vacancy.type,
+      description:
+        vacancy.description,
+    }
+  );
+}
 
-export const changeEmployerSubscription = async (
-  uid: string,
-  subscription: "free" | "pro" | "business"
-) => {
-  await updateDoc(doc(db, "users", uid), { subscription });
-};
+export async function deleteEmployerVacancy(
+  vacancyId: string
+) {
+  return deleteVacancyApi(
+    vacancyId
+  );
+}
 
-export const calculateCompanyCompletion = (
-  company: Partial<CompanyProfile> | null
-) => {
-  if (!company) {
-    return 0;
-  }
+export async function getCompanyForEmployer() {
+  return getCompany();
+}
 
-  const fields: Array<keyof CompanyProfile> = [
-    "logo",
-    "companyName",
-    "industry",
-    "location",
-    "website",
-    "companySize",
-    "description",
-  ];
+export async function saveCompanyForEmployer(
+  data: any
+) {
+  return saveCompany(data);
+}
 
-  const completed = fields.filter((field) =>
-    company[field]?.toString().trim()
-  ).length;
+export async function getEmployerUser() {
+  return getMe();
+}
 
-  return Math.round((completed / fields.length) * 100);
-};
-
-export const deleteEmployerOwnedData = async (uid: string) => {
-  const [vacanciesSnap, applicationsSnap] = await Promise.all([
-    getDocs(query(collection(db, "vacancies"), where("employerId", "==", uid))),
-    getDocs(query(collection(db, "applications"), where("employerId", "==", uid))),
-  ]);
-
-  const batch = writeBatch(db);
-
-  vacanciesSnap.docs.forEach((item) => batch.delete(item.ref));
-  applicationsSnap.docs.forEach((item) => batch.delete(item.ref));
-  batch.delete(doc(db, "companies", uid));
-  batch.delete(doc(db, "users", uid));
-
-  await batch.commit();
-};
+export async function changeEmployerSubscription(
+  plan: string
+) {
+  return subscribe(
+    plan,
+    "monthly"
+  );
+}

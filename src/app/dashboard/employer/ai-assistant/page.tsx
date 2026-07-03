@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { useTranslations } from "@/hooks/useTranslations";
+
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
 
 export default function EmployerAIAssistantPage() {
+  const { t } = useTranslations();
   const [question, setQuestion] =
     useState("");
 
@@ -82,13 +85,11 @@ export default function EmployerAIAssistantPage() {
       <div className="flex-1 p-10">
 
         <h1 className="text-5xl font-black">
-          🤖 AI HR Assistant
+          🤖 {t("employerAiAssistant.title")}
         </h1>
 
         <p className="text-white/50 mt-3">
-          Generate vacancies, interview
-          questions and hiring
-          recommendations
+          {t("employerAiAssistant.subtitle")}
         </p>
 
         {/* QUICK ACTIONS */}
@@ -191,8 +192,7 @@ export default function EmployerAIAssistantPage() {
           {messages.length === 0 ? (
             <div className="h-full flex items-center justify-center text-white/40">
 
-              Ask AI HR Assistant
-              anything...
+              {t("employerAiAssistant.noMessages")}
 
             </div>
           ) : (
@@ -231,7 +231,7 @@ export default function EmployerAIAssistantPage() {
 
               <div className="bg-white/10 rounded-3xl p-4">
 
-                🤖 Thinking...
+                🤖 {t("employerAiAssistant.sending")}
 
               </div>
 
@@ -251,7 +251,7 @@ export default function EmployerAIAssistantPage() {
                 e.target.value
               )
             }
-            placeholder="Generate React Developer vacancy..."
+            placeholder={t("employerAiAssistant.placeholder")}
             className="flex-1 p-5 rounded-3xl bg-white/5 border border-white/10 outline-none"
             onKeyDown={(e) => {
               if (
@@ -273,8 +273,8 @@ export default function EmployerAIAssistantPage() {
             className="px-10 rounded-3xl bg-cyan-500 text-black font-bold hover:bg-cyan-400 disabled:opacity-50"
           >
             {loading
-              ? "..."
-              : "Send"}
+              ? t("employerAiAssistant.sending")
+              : t("employerAiAssistant.send")}
           </button>
 
         </div>

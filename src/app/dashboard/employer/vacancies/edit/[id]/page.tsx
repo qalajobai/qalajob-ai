@@ -6,16 +6,14 @@ import {
   useParams,
   useRouter,
 } from "next/navigation";
-
+import { useTranslations } from "@/hooks/useTranslations";
 import {
-  doc,
-  getDoc,
-  updateDoc,
-} from "firebase/firestore";
-
-import { db } from "@/firebase/firestore";
+  getVacancy,
+  updateVacancy,
+} from "@/lib/api";
 
 export default function EditVacancyPage() {
+  const { t } = useTranslations();
   const params = useParams();
 
   const router = useRouter();
@@ -57,34 +55,20 @@ export default function EditVacancyPage() {
     const loadVacancy =
       async () => {
         try {
-          const vacancyRef =
-            doc(
-              db,
-              "vacancies",
-              params.id as string
-            );
-
-          const vacancySnap =
-            await getDoc(
-              vacancyRef
-            );
-
-          if (
-            vacancySnap.exists()
-          ) {
-            const data =
-              vacancySnap.data();
+          const data = await getVacancy(
+  params.id as string
+);
 
             setTitle(
               data.title || ""
             );
 
             setCompany(
-              data.company || ""
+              data.company_name || ""
             );
 
             setLocation(
-              data.location || ""
+              data.city || ""
             );
 
             setSalary(
@@ -94,7 +78,7 @@ export default function EditVacancyPage() {
             );
 
             setType(
-              data.type || ""
+              data.job_type || ""
             );
 
             setPhone(
@@ -113,7 +97,7 @@ export default function EditVacancyPage() {
               data.description || ""
             );
           }
-        } catch (error) {
+        catch (error) {
           console.error(error);
         } finally {
           setLoading(false);
@@ -131,7 +115,7 @@ export default function EditVacancyPage() {
         !location
       ) {
         alert(
-          "Fill all required fields"
+          t("employerVacancyEdit.fillRequired")
         );
 
         return;
@@ -140,30 +124,23 @@ export default function EditVacancyPage() {
       try {
         setSaving(true);
 
-        await updateDoc(
-          doc(
-            db,
-            "vacancies",
-            params.id as string
-          ),
-          {
-            title,
-            company,
-            location,
-            salary:
-              Number(
-                salary
-              ),
-            type,
-            phone,
-            requirements,
-            benefits,
-            description,
-          }
-        );
+        await updateVacancy(
+  params.id as string,
+  {
+    title,
+    company_name: company,
+    city: location,
+    salary,
+    job_type: type,
+    phone,
+    requirements,
+    benefits,
+    description,
+  }
+);
 
         alert(
-          "Vacancy updated successfully"
+          t("employerVacancyEdit.success")
         );
 
         router.push(
@@ -173,7 +150,7 @@ export default function EditVacancyPage() {
         console.error(error);
 
         alert(
-          "Update error"
+          t("employerVacancyEdit.updateError")
         );
       } finally {
         setSaving(false);
@@ -183,7 +160,7 @@ export default function EditVacancyPage() {
   if (loading) {
     return (
       <div className="p-8 text-white">
-        Loading...
+        {t("employerVacancyEdit.loading")}
       </div>
     );
   }
@@ -192,18 +169,18 @@ export default function EditVacancyPage() {
     <div className="p-8 text-white">
 
       <h1 className="text-4xl font-black">
-        Edit Vacancy
+        {t("employerVacancyEdit.title")}
       </h1>
 
       <p className="text-white/50 mt-2">
-        Update vacancy information
+        {t("employerVacancyEdit.subtitle")}
       </p>
 
       <div className="mt-10 space-y-5 max-w-5xl">
 
         <input
           type="text"
-          placeholder="Job Title"
+          placeholder={t("employerVacancyEdit.placeholders.jobTitle")}
           value={title}
           onChange={(e) =>
             setTitle(
@@ -215,7 +192,7 @@ export default function EditVacancyPage() {
 
         <input
           type="text"
-          placeholder="Company Name"
+          placeholder={t("employerVacancyEdit.placeholders.companyName")}
           value={company}
           onChange={(e) =>
             setCompany(
@@ -227,7 +204,7 @@ export default function EditVacancyPage() {
 
         <input
           type="text"
-          placeholder="Location"
+          placeholder={t("employerVacancyEdit.placeholders.location")}
           value={location}
           onChange={(e) =>
             setLocation(
@@ -239,7 +216,7 @@ export default function EditVacancyPage() {
 
         <input
           type="number"
-          placeholder="Salary"
+          placeholder={t("employerVacancyEdit.placeholders.salary")}
           value={salary}
           onChange={(e) =>
             setSalary(
@@ -259,29 +236,29 @@ export default function EditVacancyPage() {
           className="w-full p-4 rounded-2xl bg-white/5 border border-white/10"
         >
           <option value="">
-            Select Type
+            {t("employerVacancyEdit.placeholders.selectType")}
           </option>
 
           <option value="Full Time">
-            Full Time
+            {t("employerVacancyEdit.placeholders.fullTime")}
           </option>
 
           <option value="Part Time">
-            Part Time
+            {t("employerVacancyEdit.placeholders.partTime")}
           </option>
 
           <option value="Internship">
-            Internship
+            {t("employerVacancyEdit.placeholders.internship")}
           </option>
 
           <option value="Remote">
-            Remote
+            {t("employerVacancyEdit.placeholders.remote")}
           </option>
         </select>
 
         <input
           type="text"
-          placeholder="WhatsApp Number"
+          placeholder={t("employerVacancyEdit.placeholders.whatsappNumber")}
           value={phone}
           onChange={(e) =>
             setPhone(
@@ -293,7 +270,7 @@ export default function EditVacancyPage() {
 
         <textarea
           rows={5}
-          placeholder="Requirements"
+          placeholder={t("employerVacancyEdit.placeholders.requirements")}
           value={requirements}
           onChange={(e) =>
             setRequirements(
@@ -305,7 +282,7 @@ export default function EditVacancyPage() {
 
         <textarea
           rows={5}
-          placeholder="Benefits"
+          placeholder={t("employerVacancyEdit.placeholders.benefits")}
           value={benefits}
           onChange={(e) =>
             setBenefits(
@@ -317,7 +294,7 @@ export default function EditVacancyPage() {
 
         <textarea
           rows={8}
-          placeholder="Job Description"
+          placeholder={t("employerVacancyEdit.placeholders.description")}
           value={description}
           onChange={(e) =>
             setDescription(
@@ -343,8 +320,8 @@ export default function EditVacancyPage() {
           "
         >
           {saving
-            ? "Saving..."
-            : "Save Changes"}
+            ? t("employerVacancyEdit.saving")
+            : t("employerVacancyEdit.save")}
         </button>
 
       </div>

@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from "react";
 
-import { auth } from "@/firebase/config";
+import { useTranslations } from "@/hooks/useTranslations";
+
 
 import {
-  getSubscription,
-  changeSubscription,
+  getCurrentSubscription,
+  subscribe,
   cancelSubscription,
-} from "@/lib/subscription";
+} from "@/lib/api";
 
 export default function SubscriptionPage() {
+  const { t } = useTranslations();
   const [plan, setPlan] =
     useState("free");
 
@@ -21,48 +23,24 @@ export default function SubscriptionPage() {
     useState(true);
 
   useEffect(() => {
-    const loadPlan =
-      async () => {
-        try {
-          const user =
-            auth.currentUser;
+  const loadPlan = async () => {
+    try {
+      const currentSubscription: any =
+  await getCurrentSubscription();
 
-          if (!user) {
-            setPageLoading(
-              false
-            );
-            return;
-          }
+setPlan(
+  currentSubscription?.plan ||
+  "free"
+);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setPageLoading(false);
+    }
+  };
 
-          const currentPlan =
-            await getSubscription(
-              user.uid
-            );
-
-          setPlan(
-            currentPlan
-          );
-        } catch (error) {
-          console.error(
-            error
-          );
-        } finally {
-          setPageLoading(
-            false
-          );
-        }
-      };
-
-    const unsubscribe =
-      auth.onAuthStateChanged(
-        () => {
-          loadPlan();
-        }
-      );
-
-    return () =>
-      unsubscribe();
-  }, []);
+  loadPlan();
+}, []);
 
   const handleSelectPlan =
     async (
@@ -71,27 +49,15 @@ export default function SubscriptionPage() {
       try {
         setLoading(true);
 
-        const user =
-          auth.currentUser;
+        await subscribe(
+  selectedPlan,
+  "monthly"
+);
 
-        if (!user) {
-          alert(
-            "Please login first"
-          );
-          return;
-        }
-
-        await changeSubscription(
-          user.uid,
-          selectedPlan
-        );
-
-        setPlan(
-          selectedPlan
-        );
+setPlan(selectedPlan);
 
         alert(
-          `${selectedPlan.toUpperCase()} plan activated successfully`
+          t("employerSubscription.activated", { plan: selectedPlan.toUpperCase() })
         );
       } catch (error) {
         console.error(
@@ -99,7 +65,7 @@ export default function SubscriptionPage() {
         );
 
         alert(
-          "Subscription update failed"
+          t("employerSubscription.updateFailed")
         );
       } finally {
         setLoading(false);
@@ -109,15 +75,12 @@ export default function SubscriptionPage() {
   const handleCancel =
     async () => {
       try {
-        const user =
-          auth.currentUser;
+        
 
-        if (!user) return;
-
-        const confirmCancel =
-          confirm(
-            "Are you sure you want to cancel your subscription?"
-          );
+          const confirmCancel =
+            confirm(
+              t("employerSubscription.cancelConfirm")
+            );
 
         if (
           !confirmCancel
@@ -126,16 +89,14 @@ export default function SubscriptionPage() {
 
         setLoading(true);
 
-        await cancelSubscription(
-          user.uid
-        );
+        await cancelSubscription();
 
         setPlan(
           "free"
         );
 
         alert(
-          "Subscription cancelled successfully"
+          t("employerSubscription.cancelled")
         );
       } catch (error) {
         console.error(
@@ -143,7 +104,7 @@ export default function SubscriptionPage() {
         );
 
         alert(
-          "Cancel failed"
+          t("employerSubscription.cancelFailed")
         );
       } finally {
         setLoading(false);
@@ -153,7 +114,7 @@ export default function SubscriptionPage() {
   if (pageLoading) {
     return (
       <div className="min-h-screen bg-[#030712] text-white flex items-center justify-center">
-        Loading...
+        {t("common.loading")}
       </div>
     );
   }
@@ -162,17 +123,17 @@ export default function SubscriptionPage() {
     <div className="p-10 text-white">
 
         <h1 className="text-5xl font-black">
-          Subscription
+          {t("employerSubscription.title")}
         </h1>
 
         <p className="text-white/50 mt-2">
-          Choose the best plan for your company
+          {t("employerSubscription.subtitle")}
         </p>
 
         <div className="mt-8 rounded-3xl border border-cyan-500/20 bg-cyan-500/10 p-6">
 
           <h3 className="text-xl font-bold">
-            Current Plan
+            {t("employerSubscription.currentPlan")}
           </h3>
 
           <p className="text-cyan-400 text-4xl font-black mt-3 uppercase">
@@ -190,7 +151,7 @@ export default function SubscriptionPage() {
               }
               className="mt-5 px-6 py-3 rounded-2xl bg-red-600 font-bold hover:bg-red-500 transition"
             >
-              Cancel Subscription
+              {t("employerSubscription.cancelSubscription")}
             </button>
           )}
 
@@ -263,8 +224,8 @@ export default function SubscriptionPage() {
             >
               {plan ===
               "free"
-                ? "Current Plan"
-                : "Select Free"}
+                ? t("employerSubscription.currentPlanBtn")
+                : t("employerSubscription.selectPlan") + " Free"}
             </button>
 
           </div>
@@ -334,8 +295,8 @@ export default function SubscriptionPage() {
             >
               {plan ===
               "business"
-                ? "Current Plan"
-                : "Select Business"}
+                ? t("employerSubscription.currentPlanBtn")
+                : t("employerSubscription.selectPlan") + " Business"}
             </button>
 
           </div>
@@ -405,8 +366,8 @@ export default function SubscriptionPage() {
             >
               {plan ===
               "enterprise"
-                ? "Current Plan"
-                : "Select Enterprise"}
+                ? t("employerSubscription.currentPlanBtn")
+                : t("employerSubscription.selectPlan") + " Enterprise"}
             </button>
 
           </div>

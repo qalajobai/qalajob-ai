@@ -1,146 +1,118 @@
 import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  GoogleAuthProvider,
-  signInWithPopup,
-  sendEmailVerification,
-} from "firebase/auth";
+  loginApi,
+  registerApi,
+  getMe,
+  forgotPasswordApi,
+  resetPasswordApi,
+  verifyEmailApi,
+  resendVerificationApi,
+} from "@/lib/api";
 
 import {
-  doc,
-  setDoc,
-  getDoc,
-} from "firebase/firestore";
+  clearSession,
+  setSession,
+  getAccessToken,
+} from "@/lib/session";
 
-import { auth } from "@/firebase/config";
-import { db } from "@/firebase/firestore";
+// ==========================================
+// РЕГИСТРАЦИЯ И АВТОРИЗАЦИЯ ЧЕРЕЗ EMAIL/ПАРОЛЬ
+// ==========================================
 
 export const registerUser = async (
   name: string,
   email: string,
   password: string,
-  role: string
+  role: string,
+  rememberMe: boolean = true
 ) => {
-
-  const userCredential =
-    await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-  const user = userCredential.user;
-
-  await sendEmailVerification(user);
-
-  await setDoc(
-    doc(db, "users", user.uid),
-    {
-      uid: user.uid,
-      name,
-      email,
-      role,
-      subscription: "free",
-      emailVerified: false,
-      isBanned: false,
-      createdAt: new Date(),
-    }
+  const data = await registerApi(
+    name,
+    email,
+    password,
+    role as "student" | "employer"
   );
 
-  return userCredential;
+  setSession(
+    { access: data.access, refresh: data.refresh },
+    data.user.role,
+    rememberMe
+  );
+
+  return data.user;
 };
 
 export const loginUser = async (
   email: string,
-  password: string
+  password: string,
+  rememberMe: boolean = true
 ) => {
+  const data = await loginApi(email, password);
 
-  const userCredential =
-    await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-  await userCredential.user.reload();
-
-  if (
-    !userCredential.user.emailVerified
-  ) {
-
-    await signOut(auth);
-
-    throw new Error(
-      "EMAIL_NOT_VERIFIED"
-    );
-  }
-
-  const userDoc =
-    await getDoc(
-      doc(
-        db,
-        "users",
-        userCredential.user.uid
-      )
-    );
-
-  const userData =
-    userDoc.data();
-
-  if (
-    userData?.isBanned
-  ) {
-
-    await signOut(auth);
-
-    throw new Error(
-      "ACCOUNT_BANNED"
-    );
-  }
-
-  return userData;
-};
-
-export const logoutUser = () => {
-  return signOut(auth);
-};
-
-export const googleLogin = () => {
-
-  const provider =
-    new GoogleAuthProvider();
-
-  return signInWithPopup(
-    auth,
-    provider
+  setSession(
+    { access: data.access, refresh: data.refresh },
+    data.user.role,
+    rememberMe
   );
+
+  return data.user;
 };
 
-export const getUserRole =
-  async (uid: string) => {
+export const logoutUser = async () => {
+  clearSession();
+};
 
-    const userDoc =
-      await getDoc(
-        doc(db, "users", uid)
-      );
+// ==========================================
+// РАБОТА С ПРОФИЛЕМ ПОЛЬЗОВАТЕЛЯ
+// ==========================================
 
-    if (!userDoc.exists()) {
-      return null;
-    }
+export const getUserRole = async () => {
+  const token = getAccessToken();
 
-    return userDoc.data();
-  };
+  if (!token) {
+    return null;
+  }
 
-export const resendVerification =
-  async () => {
+  try {
+    const user = await getMe(token);
 
-    const user =
-      auth.currentUser;
+    return {
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      subscription: user.subscription,
+      language: user.language,
+      isBanned: user.is_banned,
+      emailVerified: user.email_verified,
+    };
+  } catch {
+    return null;
+  }
+};
 
-    if (!user) return;
+// ==========================================
+// ВОССТАНОВЛЕНИЕ ПАРОЛЯ И ПОДТВЕРЖДЕНИЕ EMAIL
+// ==========================================
 
-    await sendEmailVerification(
-      user
-    );
-  };
+export const forgotPassword = async (email: string) => {
+  return forgotPasswordApi(email);
+};
+
+export const resetPassword = async (token: string, newPassword: string) => {
+  return resetPasswordApi(token, newPassword);
+};
+
+export const verifyEmail = async (token: string) => {
+  return verifyEmailApi(token);
+};
+
+export const resendVerification = async () => {
+  return resendVerificationApi();
+};
+
+// ==========================================
+// АВТОРИЗАЦИЯ ЧЕРЕЗ GOOGLE (ОБНОВЛЕННАЯ)
+// ==========================================
+
+export const googleLogin = async () => {
+  throw new Error("GOOGLE_LOGIN_DISABLED");
+};

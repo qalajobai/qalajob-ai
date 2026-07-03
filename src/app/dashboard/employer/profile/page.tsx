@@ -1,17 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useTranslations } from "@/hooks/useTranslations";
 
 import {
-  doc,
-  getDoc,
-  setDoc,
-} from "firebase/firestore";
-
-import { auth } from "@/firebase/config";
-import { db } from "@/firebase/firestore";
+  getProfile,
+  saveProfile,
+} from "@/lib/api";
 
 export default function EmployerProfilePage() {
+  const { t } = useTranslations();
 
   const [fullName, setFullName] =
     useState("");
@@ -30,96 +28,52 @@ export default function EmployerProfilePage() {
 
   useEffect(() => {
 
-    const loadProfile =
-      async () => {
+ const loadProfile = async () => {
+  try {
+    const profile =
+      await getProfile();
 
-        const user =
-          auth.currentUser;
+    setFullName(
+      profile.name || ""
+    );
 
-        if (!user) return;
+    setPosition(
+      profile.major || ""
+    );
 
-        const profileRef =
-          doc(
-            db,
-            "employerProfiles",
-            user.uid
-          );
+    setPhone(
+      profile.phone || ""
+    );
 
-        const profileSnap =
-          await getDoc(
-            profileRef
-          );
+    setBio(
+      profile.about || ""
+    );
+  } catch (error) {
+    console.error(error);
+  }
+};
 
-        if (
-          profileSnap.exists()
-        ) {
-
-          const data =
-            profileSnap.data();
-
-          setFullName(
-            data.fullName || ""
-          );
-
-          setPosition(
-            data.position || ""
-          );
-
-          setPhone(
-            data.phone || ""
-          );
-
-          setBio(
-            data.bio || ""
-          );
-
-        }
-
-      };
-
-    loadProfile();
+loadProfile();
 
   }, []);
 
-  const saveProfile =
-    async () => {
+const handleSaveProfile =
+  async () => {
 
       try {
 
         setLoading(true);
 
-        const user =
-          auth.currentUser;
 
-        if (!user) {
-
-          alert(
-            "User not found"
-          );
-
-          return;
-
-        }
-
-        await setDoc(
-          doc(
-            db,
-            "employerProfiles",
-            user.uid
-          ),
-          {
-            uid: user.uid,
-            fullName,
-            position,
-            phone,
-            bio,
-            updatedAt:
-              new Date(),
-          }
-        );
+ await saveProfile({
+  name: fullName,
+  major: position,
+  phone,
+  about: bio,
+});
 
         alert(
-          "Profile saved successfully"
+          t("employerProfile.success")
         );
 
       } catch (error) {
@@ -129,7 +83,7 @@ export default function EmployerProfilePage() {
         );
 
         alert(
-          "Save failed"
+          t("employerProfile.error")
         );
 
       } finally {
@@ -144,18 +98,18 @@ export default function EmployerProfilePage() {
     <div className="p-8 text-white">
 
       <h1 className="text-4xl font-black">
-        Employer Profile
+        {t("employerProfile.title")}
       </h1>
 
       <p className="text-white/50 mt-2">
-        Manage your personal information
+        {t("employerProfile.subtitle")}
       </p>
 
       <div className="mt-10 space-y-5 max-w-3xl">
 
         <input
           type="text"
-          placeholder="Full Name"
+          placeholder={t("employerProfile.fullName")}
           value={fullName}
           onChange={(e) =>
             setFullName(
@@ -167,7 +121,7 @@ export default function EmployerProfilePage() {
 
         <input
           type="text"
-          placeholder="Position"
+          placeholder={t("employerProfile.position")}
           value={position}
           onChange={(e) =>
             setPosition(
@@ -179,7 +133,7 @@ export default function EmployerProfilePage() {
 
         <input
           type="text"
-          placeholder="Phone Number"
+          placeholder={t("employerProfile.phone")}
           value={phone}
           onChange={(e) =>
             setPhone(
@@ -201,13 +155,13 @@ export default function EmployerProfilePage() {
         />
 
         <button
-          onClick={saveProfile}
+          onClick={handleSaveProfile}
           disabled={loading}
           className="px-8 py-4 rounded-2xl bg-cyan-500 text-black font-bold hover:opacity-90 transition"
         >
           {loading
-            ? "Saving..."
-            : "Save Profile"}
+            ? t("employerProfile.saving")
+            : t("employerProfile.saveProfile")}
         </button>
 
       </div>
